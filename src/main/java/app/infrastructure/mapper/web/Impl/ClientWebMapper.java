@@ -33,6 +33,7 @@ public class ClientWebMapper implements BaseWebMapper<Client, ClientRequest, Cli
                 domain.getSurname(),
                 domain.getEmail(),
                 domain.getPhoneNumber(),
+                domain.getTickets(),
                 domain.getLastConsult(),
                 domain.getCreatedAt(),
                 domain.getUpdatedAt()

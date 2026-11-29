@@ -9,10 +9,12 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name="client")
+@Table(name = "client")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -33,6 +35,14 @@ public class ClientEntity {
 
     @Column(name = "phone_number", unique = true, length = 12)
     private String phoneNumber;
+
+    @OneToMany(
+            mappedBy = "client",
+            orphanRemoval = true,
+            cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY)
+    List<TicketEntity> tickets = new ArrayList<>();
+
 
     @Column(name = "last_consult", nullable = false)
     private LocalDateTime lastConsult;

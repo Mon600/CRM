@@ -24,13 +24,15 @@ public class ClientController {
     private final ClientServiceImpl clientService;
     private final ClientWebMapper clientWebMapper;
 
+    //=====POST=====
+
     @PostMapping("/add")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<BaseResponse> add(@Valid @RequestBody ClientRequest request) {
         UUID createdId = clientService.add(clientWebMapper.toDomainFromDto(request));
 
         URI location = MvcUriComponentsBuilder
-                .fromMethodName(ClientController.class, "get", createdId)
+                .fromMethodName(ClientController.class, "get", createdId.toString())
                 .build()
                 .toUri();
 
@@ -45,30 +47,44 @@ public class ClientController {
                 );
     }
 
+    //=====GET=====
+
     @GetMapping("/get/{uuid}")
     @ResponseStatus(HttpStatus.OK)
-    public ClientResponse get(@PathVariable("uuid") UUID uuid) {
+    public ClientResponse get(@PathVariable("uuid") String uuid) {
         return clientWebMapper.toDto(
-                clientService.get(uuid)
+                clientService.get(UUID.fromString(uuid))
         );
     }
 
-    @PutMapping("/edit/{uuid}")
+    @GetMapping("/get")
     @ResponseStatus(HttpStatus.OK)
-    public ClientResponse edit(@PathVariable("uuid") UUID uuid, @Valid @RequestBody ClientRequest request) {
+    public ClientResponse getByEmail(@RequestParam("email") String email) {
+        return clientWebMapper.toDto(
+                clientService.getByEmail(email)
+        );
+    }
+
+    //=====PATCH=====
+
+    @PatchMapping("/edit/{uuid}")
+    @ResponseStatus(HttpStatus.OK)
+    public ClientResponse edit(@PathVariable("uuid") String uuid, @Valid @RequestBody ClientRequest request) {
         return clientWebMapper.toDto(
                 clientService.edit(
-                        uuid,
+                        UUID.fromString(uuid),
                         clientWebMapper.toDomainFromDto(request)
                 )
         );
     }
 
+    //=====DELETE=====
+
     @DeleteMapping("/delete/{uuid}")
     @ResponseStatus(HttpStatus.OK)
-    public ClientResponse delete(@PathVariable("uuid") UUID uuid) {
+    public ClientResponse delete(@PathVariable("uuid") String uuid) {
         return clientWebMapper.toDto(
-                clientService.delete(uuid)
+                clientService.delete(UUID.fromString(uuid))
         );
     }
 
