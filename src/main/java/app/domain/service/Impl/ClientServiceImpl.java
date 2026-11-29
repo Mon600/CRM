@@ -2,7 +2,7 @@ package app.domain.service.Impl;
 
 import app.datalayer.entity.ClientEntity;
 import app.datalayer.repository.ClientRepository;
-import app.domain.exceptions.ClientNotFoundException;
+import app.domain.exceptions.NotFoundException;
 import app.domain.model.Client;
 import app.domain.service.CrudService;
 import app.infrastructure.mapper.data.Impl.ClientPersistenceMapper;
@@ -10,7 +10,6 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -23,14 +22,20 @@ public class ClientServiceImpl implements CrudService<Client> {
     @Transactional(rollbackOn =  Exception.class)
     public UUID add(Client client) {
         ClientEntity clientEntity = clientMapper.toEntity(client);
-        clientRepository.save(clientEntity);
-        return clientEntity.getId();
+        ClientEntity savedClient = clientRepository.save(clientEntity);
+        return savedClient.getId();
     }
 
     @Override
     public Client get(UUID uuid) {
         ClientEntity clientEntity = clientRepository.findById(uuid)
-                .orElseThrow(() -> new ClientNotFoundException("Client not found"));
+                .orElseThrow(() -> new NotFoundException("Client not found"));
+        return clientMapper.toDomainFromEntity(clientEntity);
+    }
+
+    public Client getByEmail(String email) {
+        ClientEntity clientEntity = clientRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("Client not found"));
         return clientMapper.toDomainFromEntity(clientEntity);
     }
 
@@ -38,7 +43,7 @@ public class ClientServiceImpl implements CrudService<Client> {
     @Transactional(rollbackOn =  Exception.class)
     public Client edit(UUID uuid, Client client) {
         ClientEntity clientEntity = clientRepository.findById(uuid)
-                .orElseThrow(() -> new ClientNotFoundException("Client not found"));
+                .orElseThrow(() -> new NotFoundException("Client not found"));
 
         clientEntity.setFirstName(client.getName());
         clientEntity.setLastName(client.getSurname());
@@ -50,10 +55,11 @@ public class ClientServiceImpl implements CrudService<Client> {
     }
 
     @Override
-    @Transactional(rollbackOn =  Exception.class)
-    public Client delete(UUID uuid) throws ClientNotFoundException {
+    @Transactional(rollbackOn = Exception.class)
+    public Client delete(UUID uuid) throws NotFoundException {
         Client existing = get(uuid);
         clientRepository.deleteById(uuid);
         return existing;
     }
+
 }

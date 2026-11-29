@@ -1,6 +1,6 @@
 package app.web.exceptions;
 
-import app.domain.exceptions.ClientNotFoundException;
+import app.domain.exceptions.NotFoundException;
 import app.web.dto.response.ErrorDetail;
 import jakarta.validation.ValidationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -56,8 +56,8 @@ public class GlobalExceptionHandler {
                 );
     }
 
-    @ExceptionHandler(ClientNotFoundException.class)
-    public ResponseEntity<ErrorDetail> handleClientNotFound(ClientNotFoundException ex) {
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorDetail> handleClientNotFound(NotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(

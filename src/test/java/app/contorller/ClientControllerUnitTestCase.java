@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.Mockito.*;
@@ -149,6 +150,7 @@ public class ClientControllerUnitTestCase {
                 "Test",
                 "test@example.com",
                 "+77777777777",
+                List.of(uuid),
                 fixedTime,
                 fixedTime,
                 fixedTime
@@ -160,6 +162,7 @@ public class ClientControllerUnitTestCase {
                 "Test",
                 "test@example.com",
                 "+77777777777",
+                List.of(uuid),
                 fixedTime,
                 fixedTime,
                 fixedTime
@@ -196,6 +199,7 @@ public class ClientControllerUnitTestCase {
                 "EditedTest",
                 "edited_test@example.com",
                 "+78777777777",
+                List.of(uuid),
                 fixedTime,
                 fixedTime,
                 fixedTime
@@ -214,6 +218,7 @@ public class ClientControllerUnitTestCase {
                 "EditedTest",
                 "edited_test@example.com",
                 "+78777777777",
+                List.of(uuid),
                 fixedTime,
                 fixedTime,
                 fixedTime
@@ -223,7 +228,7 @@ public class ClientControllerUnitTestCase {
         when(clientService.edit(uuid, client)).thenReturn(client);
         when(clientWebMapper.toDto(client)).thenReturn(responseDto);
 
-        mockMvc.perform(put("/api/v1/clients/edit/{uuid}", uuid)
+        mockMvc.perform(patch("/api/v1/clients/edit/{uuid}", uuid)
                         .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(requestDto)))
@@ -253,6 +258,7 @@ public class ClientControllerUnitTestCase {
                 "Test",
                 "test@example.com",
                 "+7777777777",
+                List.of(uuid),
                 fixedTime,
                 fixedTime,
                 fixedTime
@@ -264,6 +270,7 @@ public class ClientControllerUnitTestCase {
                 "Test",
                 "test@example.com",
                 "+7777777777",
+                List.of(uuid),
                 fixedTime,
                 fixedTime,
                 fixedTime
