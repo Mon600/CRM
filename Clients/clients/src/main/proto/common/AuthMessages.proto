@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+import "buf/validate/validate.proto";
+
+option java_multiple_files = true;
+option java_package = "app.generated";
+option java_outer_classname = "AuthMessagesProto";
+
+message TokenMessage {
+  string token = 1;
+}
+
+message ChangePasswordRequest {
+  string old_password = 2 [
+    (buf.validate.field).string.min_len = 8,
+    (buf.validate.field).string.max_len = 128
+  ];
+  string new_password = 3 [
+    (buf.validate.field).string.min_len = 8,
+    (buf.validate.field).string.max_len = 128,
+    (buf.validate.field).cel = {
+      id: "password.has_digit",
+      message: "Password must contain at least one digit",
+      expression: "this.matches('[0-9]')"
+    },
+    (buf.validate.field).cel = {
+      id: "password.has_letter",
+      message: "Password must contain at least one letter",
+      expression: "this.matches('[A-Za-z]')"
+    }
+  ];
+}
+
+message LoginRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+  string password = 2 [
+    (buf.validate.field).string.min_len = 8,
+    (buf.validate.field).string.max_len = 128];
+}
+
+message RegisterRequest {
+  string name = 2 [(buf.validate.field).string.min_len = 2, (buf.validate.field).string.max_len = 255];
+  string surname = 3 [(buf.validate.field).string.min_len = 2, (buf.validate.field).string.max_len = 255];
+  string email = 1 [(buf.validate.field).string.email = true];
+  string phone = 4 [(buf.validate.field).string.pattern = "^(\\+7|8|7)\\d{1,14}$"];
+  string password = 5 [
+    (buf.validate.field).string.min_len = 8,
+    (buf.validate.field).string.max_len = 128,
+    (buf.validate.field).cel = {
+      id: "password.has_digit",
+      message: "Password must contain at least one digit",
+      expression: "this.matches('[0-9]')"
+    },
+    (buf.validate.field).cel = {
+      id: "password.has_letter",
+      message: "Password must contain at least one letter",
+      expression: "this.matches('[A-Za-z]')"
+    }
+  ];
+}
+
+//message GoogleOAuthRequest{
+//  string code = 1;
+//  string redirect_uri = 2;
+//}
+
+message ResetPasswordRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+}
+
+message TokenPairResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+
+message ResetPasswordResponse {
+  string message = 1;
+}
+
+message isValidTokenResponse {
+  bool is_valid = 1;
+}

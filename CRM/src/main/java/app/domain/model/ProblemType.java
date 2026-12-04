@@ -1,0 +1,12 @@
+package app.domain.model;
+
+public enum ProblemType {
+    PAYMENT_PROBLEM,
+    DEPOSIT_PROBLEM,
+    WITHDRAWAL_PROBLEM,
+    COMMISSIONING_PROBLEM,
+    PERCENTAGE_PROBLEM,
+    REPORT_PROBLEM,
+    BALANCE_PROBLEM,
+    SERVICE_PROBLEM,
+}
