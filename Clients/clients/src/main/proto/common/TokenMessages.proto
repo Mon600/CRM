@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "app.generated";
+option java_outer_classname = "TokenMessagesProto";
+
+message TokenPairResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+message isValidTokenResponse {
+  bool is_valid = 1;
+}
+
+message TokenMessage {
+  string token = 1;
+}
+

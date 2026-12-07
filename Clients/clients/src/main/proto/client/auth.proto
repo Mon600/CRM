@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+import "common/AuthMessages.proto";
+import "common/TokenMessages.proto";
+
+option java_multiple_files = true;
+option java_package = "app.generated";
+option java_outer_classname = "ClientAuthProto";
+
+
+service ClientAuthService {
+  rpc Register (RegisterRequest) returns (TokenPairResponse);
+
+  rpc Login (LoginRequest) returns (TokenPairResponse);
+
+  rpc ChangePassword (ChangePasswordRequest) returns (TokenPairResponse);
+
+  rpc ResetPassword (ResetPasswordRequest) returns (ResetPasswordResponse);
+
+//  rpc GoogleOauth (GoogleOAuthRequest) returns (TokenResponse);
+}
+
