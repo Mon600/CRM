@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+import "google/type/datetime.proto";
+import "common/UserMessages.proto";
+
+option java_multiple_files = true;
+option java_package = "app.generated";
+option java_outer_classname = "ClientProto";
+
+service ClientService {
+  rpc GetById (IdMessage) returns (ClientDataResponse);
+
+  rpc GetByEmail (EmailMessage) returns (ClientDataResponse);
+
+  rpc GetMe (google.protobuf.Empty) returns (ClientDataResponse);
+
+  rpc EditClient (DataMessage) returns (ClientDataResponse);
+
+  rpc DeleteClient (google.protobuf.Empty) returns (ClientDataResponse);
+}
+
+message ClientDataResponse {
+  DataResponse userData = 1;
+  google.type.DateTime lastConsult = 2;
+
+}
+

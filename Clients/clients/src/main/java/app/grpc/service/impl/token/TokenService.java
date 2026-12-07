@@ -1,0 +1,50 @@
+package app.grpc.service.impl.token;
+
+import app.domain.model.AccessToken;
+import app.domain.service.impl.AccessTokenServiceImpl;
+import app.domain.service.impl.AuthService;
+import app.generated.*;
+import app.infrastructure.mapper.grpc.TokenGrpcMapper;
+import io.grpc.stub.StreamObserver;
+import lombok.AllArgsConstructor;
+import org.springframework.grpc.server.service.GrpcService;
+
+@GrpcService
+@AllArgsConstructor
+public class TokenService extends TokenServiceGrpc.TokenServiceImplBase {
+    private final AccessTokenServiceImpl accessTokenService;
+    private final AuthService authService;
+    private final TokenGrpcMapper tokenGrpcMapper;
+
+    @Override
+    public void validateToken(TokenMessage message, StreamObserver<isValidTokenResponse> responseObserver) {
+        responseObserver.onNext(
+                tokenGrpcMapper.toValidTokenResponse(
+                        accessTokenService.validateToken(message.getToken()
+                        )
+                )
+        );
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void refreshToken(TokenMessage message, StreamObserver<TokenPairResponse> responseObserver) {
+        String refreshToken = message.getToken();
+        AccessToken accessToken = authService.generateAccessByRefreshToken(refreshToken);
+        responseObserver.onNext(
+                tokenGrpcMapper.ToTokenPairResponse(
+                        accessToken.getRawToken(),
+                        refreshToken
+                )
+        );
+        responseObserver.onCompleted();
+    }
+
+
+    @Override
+    public void logout(TokenMessage message, StreamObserver<LogoutResponse> responseObserver) {
+        authService.deleteToken(message.getToken());
+        responseObserver.onNext(LogoutResponse.newBuilder().setLogoutStatus(true).build());
+        responseObserver.onCompleted();
+    }
+}
