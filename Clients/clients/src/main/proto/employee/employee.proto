@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+import "common/UserMessages.proto";
+
+option java_multiple_files = true;
+option java_package = "app.generated";
+option java_outer_classname = "EmployeeProto";
+
+
+service EmployeeService {
+  rpc GetById (IdMessage) returns (DataResponse);
+
+  rpc GetByEmail (EmailMessage) returns (DataResponse);
+
+  rpc GetMe (google.protobuf.Empty) returns (DataResponse);
+
+  rpc Edit (DataMessage) returns (DataResponse);
+
+  rpc Delete (google.protobuf.Empty) returns (DataResponse);
+}
+
