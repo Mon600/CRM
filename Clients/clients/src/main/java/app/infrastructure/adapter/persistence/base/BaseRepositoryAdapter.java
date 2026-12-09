@@ -1,7 +1,6 @@
 package app.infrastructure.adapter.persistence.base;
 
 import app.datalayer.interfaces.BaseEntityInterface;
-import app.domain.model.base.BaseModel;
 import app.domain.repository.base.BaseRepository;
 import app.infrastructure.mapper.data.BasePersistenceMapper;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -61,5 +60,4 @@ public class BaseRepositoryAdapter <
         E entity = mapper.toEntity(model);
         repository.delete(entity);
     }
-
 }

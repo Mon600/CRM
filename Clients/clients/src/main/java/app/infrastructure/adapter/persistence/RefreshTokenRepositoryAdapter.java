@@ -9,7 +9,6 @@ import app.infrastructure.adapter.persistence.base.BaseRepositoryAdapter;
 import app.infrastructure.mapper.data.RefreshTokenPersistenceMapper;
 import org.springframework.stereotype.Repository;
 
-import java.security.NoSuchAlgorithmException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,12 +27,7 @@ public class RefreshTokenRepositoryAdapter
 
     @Override
     public Optional<RefreshToken> findByHash(String token) {
-        try {
-            String hashedToken = mapper.hashToken(token);
-            return repository.findTokenByHashedTokenAndRevokedFalse(hashedToken).map(mapper::toDomain);
-        } catch (NoSuchAlgorithmException e) {
-            return Optional.empty();
-        }
+        return repository.findTokenByHashedTokenAndRevokedFalse(token).map(mapper::toDomain);
     }
 
     @Override
@@ -44,23 +38,13 @@ public class RefreshTokenRepositoryAdapter
 
     @Override
     public void deleteByHash(String token) {
-        try {
-            String hashedToken = mapper.hashToken(token);
-            repository.deleteTokenByHashedTokenAndRevokedFalse(hashedToken);
-        } catch (NoSuchAlgorithmException e) {
-            return;
-        }
+        repository.deleteTokenByHashedTokenAndRevokedFalse(token);
+
 
     }
 
     @Override
     public void revokeByHash(String token) {
-        try {
-            String hashedToken = mapper.hashToken(token);
-            repository.revokeByTokenHash(hashedToken);
-        } catch (NoSuchAlgorithmException e) {
-            return;
-        }
-
+        repository.revokeByTokenHash(token);
     }
 }

@@ -13,15 +13,15 @@ import java.util.UUID;
 @Setter
 public class RefreshToken extends BaseTokenModel<UUID> {
     private Role role;
-    private Boolean revoked = false;
+    private Boolean revoked;
 
     public RefreshToken(
             UUID subject,
             LocalDateTime expiredAt,
-            String rawToken,
+            String token,
             Role role,
             Boolean revoked) {
-        super(rawToken, subject, expiredAt);
+        super(token, subject, expiredAt);
         this.role = role;
         this.revoked = revoked;
     }

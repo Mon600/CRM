@@ -15,9 +15,9 @@ service ClientService {
 
   rpc GetMe (google.protobuf.Empty) returns (ClientDataResponse);
 
-  rpc EditClient (DataMessage) returns (ClientDataResponse);
+  rpc Edit (DataMessage) returns (ClientDataResponse);
 
-  rpc DeleteClient (google.protobuf.Empty) returns (ClientDataResponse);
+  rpc Delete (google.protobuf.Empty) returns (ClientDataResponse);
 }
 
 message ClientDataResponse {

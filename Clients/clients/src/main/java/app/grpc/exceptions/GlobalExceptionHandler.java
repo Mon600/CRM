@@ -1,6 +1,7 @@
 package app.grpc.exceptions;
 
 import app.domain.exceptions.NotFoundException;
+import app.domain.exceptions.PasswordMatchesException;
 import io.grpc.Status;
 import jakarta.validation.ValidationException;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,13 @@ public class GlobalExceptionHandler {
     public Status handleValidation(Exception ex) {
         logger.error(ex.getMessage(), ex);
         String message = "Проверьте корректность введенных данных.";
+        return Status.INVALID_ARGUMENT.withDescription(message);
+    }
+
+    @GrpcExceptionHandler(PasswordMatchesException.class)
+    public Status handlePasswordMatches(PasswordMatchesException ex) {
+        logger.error(ex.getMessage(), ex);
+        String message = "Новый пароль совпадает со старым.";
         return Status.INVALID_ARGUMENT.withDescription(message);
     }
 

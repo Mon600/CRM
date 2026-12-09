@@ -17,6 +17,7 @@ import java.util.UUID;
 @GlobalServerInterceptor
 public class AuthInterceptor implements ServerInterceptor {
     public static final Context.Key<String> USER_ID_CONTEXT_KEY = Context.key("userId");
+    public static final Context.Key<String> ACCESS_TOKEN_CONTEXT_KEY = Context.key("accessToken");
     private static final Metadata.Key<String> AUTHORIZATION_METADATA_KEY = Metadata.Key.of("authorization",
             Metadata.ASCII_STRING_MARSHALLER);
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
@@ -57,10 +58,18 @@ public class AuthInterceptor implements ServerInterceptor {
             return new ServerCall.Listener<ReqT>() {};
         }
         try {
+            boolean validToken = tokenService.validateToken(token);
+            if (!validToken) {
+                call.close(
+                        Status.UNAUTHENTICATED.withDescription("Invalid token"),
+                        new Metadata()
+                );
+            }
             Claims claims = tokenService.getClaims(token);
             String userId = tokenService.getSubject(claims);
             Context ctx = Context.current()
-                    .withValue(USER_ID_CONTEXT_KEY, userId);
+                    .withValue(USER_ID_CONTEXT_KEY, userId)
+                    .withValue(ACCESS_TOKEN_CONTEXT_KEY, token);
 
             return Contexts.interceptCall(ctx, call, headers, next);
         } catch (JwtException | IllegalArgumentException e) {

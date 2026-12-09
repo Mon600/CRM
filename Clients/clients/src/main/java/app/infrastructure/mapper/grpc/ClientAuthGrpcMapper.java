@@ -7,10 +7,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(config = GrpcMapperConfig.class)
-public interface ClientAuthGrpcMapper {
+public interface ClientAuthGrpcMapper extends AuthGrpcMapper<Client> {
     @Mapping(target = "role", constant = "CLIENT")
     @Mapping(source = "phone", target = "phoneNumber")
     Client fromRegisterDtoToDomain(RegisterRequest requestDto);
-
-
 }

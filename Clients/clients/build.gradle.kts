@@ -23,7 +23,7 @@ sourceSets {
 
 dependencies {
     // Миграции
-    implementation("org.flywaydb:flyway-core:13.13.0")
+    // implementation("org.flywaydb:flyway-core:13.13.0")
 
     // Работа с JWT
     implementation("io.jsonwebtoken:jjwt-api:0.13.0")
@@ -60,10 +60,12 @@ dependencies {
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
 
+    // Jackson
+    implementation("tools.jackson.core:jackson-databind:3.3.0")
+
     // MapStruct
     implementation("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
-    // implementation("org.mapstruct:mapstruct-processor:1.6.3")
 
     // Tests
     testImplementation("com.google.truth:truth:1.4.5")
