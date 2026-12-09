@@ -1,7 +1,9 @@
-package app.domain.service.impl;
+package app.domain.service.impl.auth;
 
 import app.domain.model.AccessToken;
 import app.domain.model.RefreshToken;
+import app.domain.service.impl.common.AccessTokenServiceImpl;
+import app.domain.service.impl.common.RefreshTokenServiceImpl;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,7 +30,8 @@ public class AuthService {
     }
 
     @Transactional(rollbackOn =  Exception.class)
-    public void deleteToken(String refreshToken) {
+    public void deleteToken(String accessToken, String refreshToken) {
+        accessTokenService.revokeToken(accessToken);
         refreshTokenService.deleteToken(refreshToken);
     }
 }

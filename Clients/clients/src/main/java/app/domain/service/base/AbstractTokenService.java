@@ -10,16 +10,14 @@ import io.jsonwebtoken.security.Keys;
 import javax.crypto.SecretKey;
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.Date;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 /**
- *
+ * Abstract token service for JWT tokens for different services and security keys
  * @param <T> - TokenDomainModel
  * @param <ID> - Identification type
- * @param <P> - Principal DTO
  */
 public abstract class AbstractTokenService<T extends BaseTokenModel<ID>, ID extends Serializable> implements TokenService<T, ID> {
     protected final SecretKey secretKey;
@@ -29,7 +27,6 @@ public abstract class AbstractTokenService<T extends BaseTokenModel<ID>, ID exte
         this.secretKey = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
         this.expiredTime = expiredTime;
     }
-
 
     @Override
     public Claims getClaims(String token) {
@@ -55,5 +52,15 @@ public abstract class AbstractTokenService<T extends BaseTokenModel<ID>, ID exte
         Claims claims = getClaims(token);
         String subject = getSubject(claims);
         return subject != null;
+    }
+
+    protected String hashToken(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hashBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("No such algorithm");
+        }
     }
 }

@@ -1,7 +1,7 @@
 package app.grpc.service.impl.client;
 
 
-import app.domain.service.impl.ClientService;
+import app.domain.service.impl.client.ClientService;
 import app.generated.*;
 import app.infrastructure.mapper.grpc.ClientGrpcMapper;
 import app.util.ContextHelper;
@@ -31,6 +31,17 @@ public class ClientGrpcServiceImpl extends ClientServiceGrpc.ClientServiceImplBa
     }
 
     @Override
+    public void getById(IdMessage request, StreamObserver<ClientDataResponse> responseObserver) {
+        ClientDataResponse clientDataResponse = clientGrpcMapper.toProto(
+                clientService.get(
+                        UUID.fromString(request.getUuid())
+                )
+        );
+        responseObserver.onNext(clientDataResponse);
+        responseObserver.onCompleted();
+    }
+
+    @Override
     public void getByEmail(EmailMessage request, StreamObserver<ClientDataResponse> responseObserver) {
         responseObserver.onNext(
             clientGrpcMapper.toProto(
@@ -41,7 +52,7 @@ public class ClientGrpcServiceImpl extends ClientServiceGrpc.ClientServiceImplBa
     }
 
     @Override
-    public void editClient(DataMessage request, StreamObserver<ClientDataResponse> responseObserver) {
+    public void edit(DataMessage request, StreamObserver<ClientDataResponse> responseObserver) {
         UUID uuid = ContextHelper.getUserIdFromContext();
         responseObserver.onNext(
             clientGrpcMapper.toProto(
@@ -55,7 +66,7 @@ public class ClientGrpcServiceImpl extends ClientServiceGrpc.ClientServiceImplBa
     }
 
     @Override
-    public void deleteClient(Empty request, StreamObserver<ClientDataResponse> responseObserver) {
+    public void delete(Empty request, StreamObserver<ClientDataResponse> responseObserver) {
         UUID uuid = ContextHelper.getUserIdFromContext();
         responseObserver.onNext(
             clientGrpcMapper.toProto(

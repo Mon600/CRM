@@ -16,4 +16,13 @@ public class ContextHelper {
         }
     }
 
+    public static String getAccessTokenFromContext() {
+        String token = AuthInterceptor.ACCESS_TOKEN_CONTEXT_KEY.get();
+        try {
+            return token;
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("Invalid token");
+        }
+    }
+
 }

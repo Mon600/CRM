@@ -60,8 +60,30 @@ message RegisterRequest {
 //  string redirect_uri = 2;
 //}
 
-message ResetPasswordRequest {
+message ResetTokenRequest {
   string email = 1 [(buf.validate.field).string.email = true];
+}
+
+message ResetTokenMessage {
+  string reset_token = 1;
+}
+
+message ResetPasswordMessage {
+  string reset_token = 1;
+  string new_password = 2 [
+    (buf.validate.field).string.min_len = 8,
+    (buf.validate.field).string.max_len = 128,
+    (buf.validate.field).cel = {
+      id: "password.has_digit",
+      message: "Password must contain at least one digit",
+      expression: "this.matches('[0-9]')"
+    },
+    (buf.validate.field).cel = {
+      id: "password.has_letter",
+      message: "Password must contain at least one letter",
+      expression: "this.matches('[A-Za-z]')"
+    }
+  ];
 }
 
 

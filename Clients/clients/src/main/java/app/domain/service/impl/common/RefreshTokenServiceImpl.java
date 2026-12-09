@@ -1,4 +1,4 @@
-package app.domain.service.impl;
+package app.domain.service.impl.common;
 
 import app.domain.exceptions.InvalidDataException;
 import app.domain.model.RefreshToken;
@@ -49,8 +49,9 @@ public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, 
                 .expiration(Date.from(now.plus(expiredTime, ChronoUnit.DAYS)))
                 .signWith(secretKey)
                 .compact();
-        RefreshToken token = new RefreshToken(subject, expiresAt, rawToken, role, false);
+        RefreshToken token = new RefreshToken(subject, expiresAt, hashToken(rawToken), role, false);
         refreshTokenRepository.save(token);
+        token.setToken(rawToken);
         return token;
     }
 
@@ -74,7 +75,7 @@ public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, 
             if (subject == null) {
                 throw new InvalidDataException("Invalid token");
             }
-            Optional<RefreshToken> existsTokenOpt = refreshTokenRepository.findByHash(token);
+            Optional<RefreshToken> existsTokenOpt = refreshTokenRepository.findByHash(hashToken(token));
             return existsTokenOpt.orElseThrow(() -> new InvalidDataException("Invalid token"));
         } catch (JwtException | IllegalArgumentException e) {
             throw new InvalidDataException("Invalid token");
@@ -83,7 +84,7 @@ public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, 
 
     public void revokeToken(String token) {
         if (validateToken(token)) {
-            refreshTokenRepository.revokeByHash(token);
+            refreshTokenRepository.revokeByHash(hashToken(token));
         } else  {
             throw new InvalidDataException("Invalid token");
         }
@@ -91,9 +92,10 @@ public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, 
 
     public void deleteToken(String token) {
         if (validateToken(token)) {
-            refreshTokenRepository.deleteByHash(token);
+            refreshTokenRepository.deleteByHash(hashToken(token));
         } else  {
             throw new InvalidDataException("Invalid token");
         }
     }
+
 }
