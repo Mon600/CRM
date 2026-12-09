@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+import "common/AuthMessages.proto";
+import "common/TokenMessages.proto";
+
+option java_multiple_files = true;
+option java_package = "app.generated";
+option java_outer_classname = "EmployeeAuthProto";
+
+service EmployeeAuthService {
+  rpc Register (RegisterRequest) returns (TokenPairResponse);
+
+  rpc Login (LoginRequest) returns (TokenPairResponse);
+
+  rpc ChangePassword (ChangePasswordRequest) returns (TokenPairResponse);
+
+  rpc getResetPasswordToken (ResetTokenRequest) returns (ResetTokenMessage);
+
+  rpc ResetPassword (ResetPasswordMessage) returns (ResetPasswordResponse);
+}
