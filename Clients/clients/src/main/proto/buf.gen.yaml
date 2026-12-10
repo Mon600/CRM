@@ -1,8 +1,0 @@
-version: v2
-plugins:
-  - remote: buf.build/protocolbuffers/java
-    out: ../../../build/generated/sources/buf/main/java
-  - remote: buf.build/grpc/java
-    out: ../../../build/generated/sources/buf/main/java
-inputs:
-  - directory: .

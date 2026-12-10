@@ -1,4 +1,4 @@
-package app.domain.annotation; // или рядом с моделью
+package app.domain.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

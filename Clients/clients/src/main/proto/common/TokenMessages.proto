@@ -13,7 +13,7 @@ message isValidTokenResponse {
   bool is_valid = 1;
 }
 
-message TokenMessage {
+message TokenRequest {
   string token = 1;
 }
 

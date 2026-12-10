@@ -9,9 +9,9 @@ option java_outer_classname = "TokenProto";
 
 
 service TokenService {
-  rpc ValidateToken (TokenMessage) returns (isValidTokenResponse);
-  rpc RefreshToken (TokenMessage) returns (TokenPairResponse);
-  rpc Logout(TokenMessage) returns (LogoutResponse);
+  rpc ValidateToken (TokenRequest) returns (isValidTokenResponse);
+  rpc RefreshToken (TokenRequest) returns (TokenPairResponse);
+  rpc Logout(TokenRequest) returns (LogoutResponse);
 }
 
 

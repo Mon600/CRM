@@ -14,7 +14,7 @@ service EmployeeAuthService {
 
   rpc ChangePassword (ChangePasswordRequest) returns (TokenPairResponse);
 
-  rpc getResetPasswordToken (ResetTokenRequest) returns (ResetTokenMessage);
+  rpc GetResetPasswordToken (ResetTokenRequest) returns (ResetTokenResponse);
 
-  rpc ResetPassword (ResetPasswordMessage) returns (ResetPasswordResponse);
+  rpc ResetPassword (ResetPasswordRequest) returns (ResetPasswordResponse);
 }

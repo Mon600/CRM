@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
-public class AccessToken extends BaseTokenModel<UUID> {
+public class AccessToken extends BaseTokenModel {
     private final Role role;
 
     public AccessToken(

@@ -3,13 +3,12 @@ package app.domain.service.impl.common;
 import app.domain.exceptions.InvalidDataException;
 import app.domain.model.RefreshToken;
 import app.domain.model.Role;
-import app.domain.repository.RefreshTokenRepository;
+import app.domain.port.repository.RefreshTokenRepository;
 import app.domain.service.base.AbstractTokenService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -19,8 +18,7 @@ import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
 
-@Service
-public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, UUID> {
+public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken> {
     private final RefreshTokenRepository refreshTokenRepository;
 
     public RefreshTokenServiceImpl(
@@ -43,8 +41,10 @@ public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, 
         Instant now = Instant.now();
         Instant expiration = now.plus(expiredTime, ChronoUnit.MINUTES);
         LocalDateTime expiresAt = LocalDateTime.ofInstant(expiration, ZoneOffset.UTC);
+        String jti = UUID.randomUUID().toString();
         String rawToken = Jwts.builder()
                 .subject(subject.toString())
+                .claim("jti", jti)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(expiredTime, ChronoUnit.DAYS)))
                 .signWith(secretKey)
@@ -82,20 +82,16 @@ public class RefreshTokenServiceImpl extends AbstractTokenService<RefreshToken, 
         }
     }
 
-    public void revokeToken(String token) {
-        if (validateToken(token)) {
-            refreshTokenRepository.revokeByHash(hashToken(token));
-        } else  {
-            throw new InvalidDataException("Invalid token");
-        }
-    }
-
     public void deleteToken(String token) {
         if (validateToken(token)) {
             refreshTokenRepository.deleteByHash(hashToken(token));
         } else  {
             throw new InvalidDataException("Invalid token");
         }
+    }
+
+    public void deleteAllTokens(UUID userId) {
+        refreshTokenRepository.deleteAllByUserId(userId);
     }
 
 }

@@ -8,18 +8,17 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 import javax.crypto.SecretKey;
-import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.UUID;
 
 /**
  * Abstract token service for JWT tokens for different services and security keys
  * @param <T> - TokenDomainModel
- * @param <ID> - Identification type
  */
-public abstract class AbstractTokenService<T extends BaseTokenModel<ID>, ID extends Serializable> implements TokenService<T, ID> {
+public abstract class AbstractTokenService<T extends BaseTokenModel> implements TokenService<T> {
     protected final SecretKey secretKey;
     protected final int expiredTime;
 
@@ -37,7 +36,7 @@ public abstract class AbstractTokenService<T extends BaseTokenModel<ID>, ID exte
             .getPayload();
     }
 
-    public abstract T generateToken(ID subject, Role role);
+    public abstract T generateToken(UUID subject, Role role);
 
     @Override
     public String getSubject(Claims claims) {
@@ -62,5 +61,10 @@ public abstract class AbstractTokenService<T extends BaseTokenModel<ID>, ID exte
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("No such algorithm");
         }
+    }
+
+    protected String getJti(Claims claims)
+    {
+        return (String) claims.get("jti");
     }
 }

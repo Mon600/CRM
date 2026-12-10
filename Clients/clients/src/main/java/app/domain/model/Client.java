@@ -5,12 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 
 @Getter
 @Setter
 @SuperBuilder
 public class Client extends BaseUserModel {
-    private LocalDateTime lastConsult;
+    private Instant lastConsult;
 }

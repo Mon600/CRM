@@ -2,14 +2,13 @@ package app.domain.service.impl.common;
 
 import app.domain.model.AccessToken;
 import app.domain.model.Role;
-import app.domain.repository.base.BaseCacheRepository;
+import app.domain.port.cache.base.BaseCacheRepository;
 import app.domain.service.base.AbstractTokenService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -18,9 +17,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.UUID;
 
-
-@Service
-public class AccessTokenServiceImpl extends AbstractTokenService<AccessToken, UUID> {
+public class AccessTokenServiceImpl extends AbstractTokenService<AccessToken> {
     BaseCacheRepository<String> cacheRepository;
 
     public AccessTokenServiceImpl(
@@ -39,10 +36,6 @@ public class AccessTokenServiceImpl extends AbstractTokenService<AccessToken, UU
             return null;
         }
         return Role.valueOf(claims.get("role", String.class));
-    }
-
-    private String getJti(Claims claims) {
-        return (String) claims.get("jti");
     }
 
     @Override

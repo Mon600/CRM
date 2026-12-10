@@ -59,12 +59,11 @@ dependencies {
     // Lombok
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
-
-    // Jackson
-    implementation("tools.jackson.core:jackson-databind:3.3.0")
+    annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 
     // MapStruct
     implementation("org.mapstruct:mapstruct:1.6.3")
+
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 
     // Tests
@@ -76,7 +75,7 @@ dependencies {
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc:4.28.2"
+        artifact = "com.google.protobuf:protoc:4.36.2"
     }
     plugins {
         maybeCreate("grpc").apply {

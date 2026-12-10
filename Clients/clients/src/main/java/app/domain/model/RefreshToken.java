@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class RefreshToken extends BaseTokenModel<UUID> {
+public class RefreshToken extends BaseTokenModel {
     private Role role;
     private Boolean revoked;
 

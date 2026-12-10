@@ -3,11 +3,11 @@ package app.domain.service.base;
 import app.domain.exceptions.NotFoundException;
 import app.domain.exceptions.PasswordMatchesException;
 import app.domain.model.base.BaseUserModel;
-import app.domain.repository.base.BaseCacheRepository;
-import app.domain.repository.base.BaseUserRepository;
+import app.domain.port.repository.RefreshTokenRepository;
+import app.domain.port.cache.base.BaseCacheRepository;
+import app.domain.port.repository.base.BaseUserRepository;
 import app.domain.service.PasswordService;
 
-import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -22,25 +22,27 @@ import static java.util.Base64.getUrlEncoder;
 /**
  * Abstract password service for password encoding and recovery. Using redis by default.
  * @param <T> - User domain model
- * @param <ID> - Identification type
  */
 
-public abstract class AbstractPasswordService<T extends BaseUserModel, ID extends Serializable> implements PasswordService {
+public abstract class AbstractPasswordService<T extends BaseUserModel> implements PasswordService {
     private final PasswordEncoder passwordEncoder;
-    private final BaseUserRepository<T, ID> userRepository;
+    private final BaseUserRepository<T> userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final BaseCacheRepository<String> cacheRepository;
     private final String cacheKeyPrefix;
     private final SecureRandom secureRandom = new SecureRandom();
     private static final Encoder base64Encoder = getUrlEncoder().withoutPadding();
 
     public AbstractPasswordService(
-            BaseUserRepository<T, ID> userRepository,
+            BaseUserRepository<T> userRepository,
+            RefreshTokenRepository refreshTokenRepository,
             BaseCacheRepository<String> cacheRepository,
             PasswordEncoder passwordEncoder,
             String cacheKeyPrefix
     ) {
 
         this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.cacheRepository = cacheRepository;
         this.passwordEncoder = passwordEncoder;
         this.cacheKeyPrefix = cacheKeyPrefix;
@@ -76,8 +78,10 @@ public abstract class AbstractPasswordService<T extends BaseUserModel, ID extend
         }
         user.setHashedPassword(encode(newPassword));
         userRepository.save(user);
+        refreshTokenRepository.deleteAllByUserId(user.getId());
         cacheRepository.removeCache(key);
     }
+
 
     private String buildKey(String token) {
         return cacheKeyPrefix + hashToken(token);

@@ -64,11 +64,11 @@ message ResetTokenRequest {
   string email = 1 [(buf.validate.field).string.email = true];
 }
 
-message ResetTokenMessage {
-  string reset_token = 1;
+message ResetTokenResponse {
+  string message = 1;
 }
 
-message ResetPasswordMessage {
+message ResetPasswordRequest {
   string reset_token = 1;
   string new_password = 2 [
     (buf.validate.field).string.min_len = 8,
@@ -85,7 +85,6 @@ message ResetPasswordMessage {
     }
   ];
 }
-
 
 message ResetPasswordResponse {
   string message = 1;

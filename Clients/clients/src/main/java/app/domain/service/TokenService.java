@@ -1,20 +1,17 @@
 package app.domain.service;
 
 
-import app.domain.model.base.BaseTokenModel;
 import app.domain.model.Role;
+import app.domain.model.base.BaseTokenModel;
 import io.jsonwebtoken.Claims;
 
-import java.io.Serializable;
 import java.util.UUID;
 
 /**
- *
  * @param <T> - Token Domain type
- * @param <ID> - Identification type
  */
 
-public interface TokenService <T extends BaseTokenModel<ID>, ID extends Serializable> {
+public interface TokenService <T extends BaseTokenModel> {
 
     T generateToken(UUID subject, Role role);
 

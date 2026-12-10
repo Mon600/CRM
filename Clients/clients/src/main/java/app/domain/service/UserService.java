@@ -2,22 +2,22 @@ package app.domain.service;
 import app.domain.exceptions.NotFoundException;
 import app.domain.model.base.BaseUserModel;
 
-import java.io.Serializable;
+import java.util.UUID;
 
 
-public interface UserService<T extends BaseUserModel, ID extends Serializable> {
+public interface UserService<T extends BaseUserModel> {
 
-    T register(T user, String rawPassword);
+    T create(T user, String rawPassword);
 
-    T get(ID id);
+    T get(UUID id);
 
     T getProtected(String email, String password);
 
     T getByEmail(String email);
 
-    T edit(ID id, T user);
+    T edit(UUID id, T user);
 
-    T changePassword(ID id, String rawOldPassword, String rawNewPassword);
+    T changePassword(UUID id, String rawOldPassword, String rawNewPassword);
 
-    T delete(ID id) throws NotFoundException;
+    T delete(UUID id) throws NotFoundException;
 }
