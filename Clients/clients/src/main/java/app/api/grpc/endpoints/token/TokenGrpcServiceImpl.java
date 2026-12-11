@@ -3,7 +3,7 @@ package app.api.grpc.endpoints.token;
 import app.api.grpc.mapper.TokenGrpcMapper;
 import app.api.grpc.support.ContextHelper;
 import app.domain.model.AccessToken;
-import app.domain.service.impl.auth.AuthService;
+import app.domain.service.auth.AuthService;
 import app.generated.*;
 import io.grpc.stub.StreamObserver;
 import lombok.AllArgsConstructor;

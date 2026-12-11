@@ -12,5 +12,4 @@ public interface PasswordService<T extends BaseUserModel> {
     void resetPassword(T user, String token);
 
      String generateResetToken(String email);
-
 }

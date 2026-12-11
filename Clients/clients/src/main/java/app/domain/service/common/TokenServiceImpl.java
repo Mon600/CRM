@@ -1,4 +1,4 @@
-package app.domain.service.impl.common;
+package app.domain.service.common;
 
 import app.domain.model.Role;
 import app.domain.model.base.BaseTokenModel;

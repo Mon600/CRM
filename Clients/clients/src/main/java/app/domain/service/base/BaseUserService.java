@@ -10,17 +10,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- *  Abstract user service for base operations on users
+ *  Base user service for base operations on users
  * @param <T> - User domain type
  */
 
-public class AbstractUserService <T extends BaseUserModel> implements UserService<T> {
+public class BaseUserService <T extends BaseUserModel> implements UserService<T> {
     protected final PasswordService<T> passwordService;
     protected final RefreshTokenRepository refreshTokenRepository;
     protected final BaseUserRepository<T> repository;
     private final String dummyHash;
 
-    public AbstractUserService(
+    public BaseUserService(
             PasswordService<T> passwordService,
             BaseUserRepository<T> repository,
             RefreshTokenRepository refreshTokenRepository

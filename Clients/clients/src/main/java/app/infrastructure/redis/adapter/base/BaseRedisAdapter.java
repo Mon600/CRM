@@ -28,8 +28,4 @@
         public void putCache(String key, T value) {
             redisTemplate.opsForValue().set(key, value, ttl);
         }
-
-        public void removeCache(String key) {
-            redisTemplate.delete(key);
-        }
     }

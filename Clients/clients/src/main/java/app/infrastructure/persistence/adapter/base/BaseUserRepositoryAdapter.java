@@ -17,7 +17,7 @@ import java.util.Optional;
  * R - Repository class/interface
  * */
 
-public abstract class BaseUserRepositoryAdapter<
+public class BaseUserRepositoryAdapter<
         D extends BaseUserModel,
         E extends UserEntity,
         M extends BaseUserPersistenceMapper<D, E>,

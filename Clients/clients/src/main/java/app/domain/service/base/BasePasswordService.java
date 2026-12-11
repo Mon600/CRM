@@ -21,26 +21,26 @@ import static java.util.Base64.getUrlEncoder;
  * @param <T> - User domain model
  */
 
-public abstract class AbstractPasswordService<T extends BaseUserModel> implements PasswordService<T> {
+public class BasePasswordService<T extends BaseUserModel> implements PasswordService<T> {
     private final PasswordHasher passwordHasher;
     private final BaseUserRepository<T> userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final BaseRedisRepository<String> cacheRepository;
+    private final BaseRedisRepository<String> redisRepository;
     private final String cacheKeyPrefix;
     private final SecureRandom secureRandom = new SecureRandom();
     private static final Encoder base64Encoder = getUrlEncoder().withoutPadding();
 
-    public AbstractPasswordService(
+    public BasePasswordService(
             BaseUserRepository<T> userRepository,
             RefreshTokenRepository refreshTokenRepository,
-            BaseRedisRepository<String> cacheRepository,
+            BaseRedisRepository<String> redisRepository,
             PasswordHasher passwordHasher,
             String cacheKeyPrefix
     ) {
 
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
-        this.cacheRepository = cacheRepository;
+        this.redisRepository = redisRepository;
         this.passwordHasher = passwordHasher;
         this.cacheKeyPrefix = cacheKeyPrefix;
     }
@@ -61,14 +61,14 @@ public abstract class AbstractPasswordService<T extends BaseUserModel> implement
         secureRandom.nextBytes(randomBytes);
         String token = base64Encoder.encodeToString(randomBytes);
         String key = buildKey(token);
-        cacheRepository.putCache(key, email);
+        redisRepository.putCache(key, email);
         return token;
     }
 
     @Override
     public T getUserByToken(String token) {
         String key = buildKey(token);
-        String value = cacheRepository.getByKeyAndDelete(key);
+        String value = redisRepository.getByKeyAndDelete(key);
         return userRepository.getByEmail(value).orElseThrow(() -> new NotFoundException("Wrong reset token"));
     }
 

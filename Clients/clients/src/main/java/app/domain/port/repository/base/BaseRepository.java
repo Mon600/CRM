@@ -11,7 +11,5 @@ public interface BaseRepository<T> {
 
     T saveAndFlush(T model);
 
-    T update(T model);
-
     void delete(T model);
 }

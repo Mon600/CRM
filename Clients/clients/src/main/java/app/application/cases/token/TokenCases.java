@@ -3,7 +3,7 @@ package app.application.cases.token;
 import app.application.cases.token.results.TokenPair;
 
 import app.domain.model.AccessToken;
-import app.domain.service.impl.auth.AuthService;
+import app.domain.service.auth.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

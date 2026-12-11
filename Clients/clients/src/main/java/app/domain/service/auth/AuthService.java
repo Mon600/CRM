@@ -1,4 +1,4 @@
-package app.domain.service.impl.auth;
+package app.domain.service.auth;
 
 import app.domain.model.AccessToken;
 import app.domain.model.RefreshToken;
