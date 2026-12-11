@@ -13,7 +13,7 @@ public interface RefreshTokenJpaRepository extends JpaRepository<RefreshTokenEnt
     Optional<RefreshTokenEntity> findTokenByHashedTokenAndRevokedFalse(String token_hash);
     Optional<String> findFirstUserRoleByUserIdAndRevokedFalseOrderByCreatedAtDesc(UUID userId);
     void deleteTokenByHashedTokenAndRevokedFalse(String token_hash);
-    void deleteTokenByUserId(UUID userId);
+    void deleteAllByUserId(UUID userId);
     @Modifying(clearAutomatically = true)
     @Query("UPDATE RefreshTokenEntity AS t SET t.revoked = true WHERE t.hashedToken = :tokenHash")
     void revokeByTokenHash(@Param("tokenHash") String tokenHash);

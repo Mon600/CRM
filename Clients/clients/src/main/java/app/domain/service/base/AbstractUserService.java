@@ -2,12 +2,9 @@ package app.domain.service.base;
 
 import app.domain.exceptions.InvalidDataException;
 import app.domain.exceptions.NotFoundException;
-import app.domain.exceptions.PasswordMatchesException;
 import app.domain.model.base.BaseUserModel;
 import app.domain.port.repository.RefreshTokenRepository;
 import app.domain.port.repository.base.BaseUserRepository;
-import app.domain.service.PasswordService;
-import app.domain.service.UserService;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -18,13 +15,13 @@ import java.util.UUID;
  */
 
 public class AbstractUserService <T extends BaseUserModel> implements UserService<T> {
-    protected final PasswordService passwordService;
+    protected final PasswordService<T> passwordService;
     protected final RefreshTokenRepository refreshTokenRepository;
     protected final BaseUserRepository<T> repository;
     private final String dummyHash;
 
     public AbstractUserService(
-            PasswordService passwordService,
+            PasswordService<T> passwordService,
             BaseUserRepository<T> repository,
             RefreshTokenRepository refreshTokenRepository
     ) {
@@ -83,9 +80,6 @@ public class AbstractUserService <T extends BaseUserModel> implements UserServic
     public T changePassword(UUID id, String rawOldPassword, String rawNewPassword) {
         T existsUser = repository.getById(id)
                 .orElseThrow(() -> new NotFoundException("Not found."));
-        if (rawOldPassword.equals(rawNewPassword)) {
-            throw new PasswordMatchesException("You cannot set a password that is the same as the old one");
-        }
         if (passwordService.validate(rawOldPassword, existsUser.getHashedPassword())) {
             existsUser.setHashedPassword(passwordService.encode(rawNewPassword));
             refreshTokenRepository.deleteAllByUserId(existsUser.getId());

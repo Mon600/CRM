@@ -14,8 +14,7 @@ import java.util.UUID;
 
 @Repository
 public class RefreshTokenRepositoryAdapter
-        extends BaseRepositoryAdapter <
-        RefreshToken,
+        extends BaseRepositoryAdapter <RefreshToken,
         RefreshTokenEntity,
         RefreshTokenPersistenceMapper,
         RefreshTokenJpaRepository> implements RefreshTokenRepository {
@@ -40,11 +39,11 @@ public class RefreshTokenRepositoryAdapter
         repository.deleteTokenByHashedTokenAndRevokedFalse(token);
     }
 
-    @Override
-    public void revokeByHash(String token) {
-        repository.revokeByTokenHash(token);
-    }
+//    @Override
+//    public void revokeByHash(String token) {
+//        repository.revokeByTokenHash(token);
+//    }
 
     @Override
-    public void deleteAllByUserId(UUID userId) {repository.deleteTokenByUserId(userId);}
+    public void deleteAllByUserId(UUID userId) {repository.deleteAllByUserId(userId);}
 }

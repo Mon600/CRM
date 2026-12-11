@@ -8,13 +8,10 @@ import app.infrastructure.persistence.adapter.base.BaseUserRepositoryAdapter;
 import app.infrastructure.persistence.mapper.EmployeePersistenceMapper;
 import org.springframework.stereotype.Repository;
 
-import java.util.UUID;
-
 @Repository
 public class EmployeeRepositoryAdapter
         extends BaseUserRepositoryAdapter<
         Employee,
-        UUID,
         EmployeeEntity,
         EmployeePersistenceMapper,
         EmployeeJpaRepository> implements EmployeeRepository {

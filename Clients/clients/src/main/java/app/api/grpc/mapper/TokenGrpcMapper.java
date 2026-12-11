@@ -3,7 +3,7 @@ package app.api.grpc.mapper;
 
 import app.generated.TokenPairResponse;
 import app.generated.isValidTokenResponse;
-import app.infrastructure.persistence.mapper.config.GrpcMapperConfig;
+import app.api.grpc.mapper.config.GrpcMapperConfig;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

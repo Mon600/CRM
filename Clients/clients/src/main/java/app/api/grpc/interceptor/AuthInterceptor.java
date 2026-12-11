@@ -1,17 +1,15 @@
 package app.api.grpc.interceptor;
 
+import app.api.grpc.interceptor.properties.AuthProperties;
 import app.domain.model.AccessToken;
-import app.domain.service.TokenService;
-import app.security.properties.AuthProperties;
+import app.domain.service.base.TokenService;
 import io.grpc.*;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 
 import java.util.Set;
-import java.util.UUID;
 
 @Component
 @GlobalServerInterceptor
@@ -64,9 +62,8 @@ public class AuthInterceptor implements ServerInterceptor {
                         Status.UNAUTHENTICATED.withDescription("Invalid token"),
                         new Metadata()
                 );
-            }
-            Claims claims = tokenService.getClaims(token);
-            String userId = tokenService.getSubject(claims);
+            };
+            String userId = tokenService.getSubject(token);
             Context ctx = Context.current()
                     .withValue(USER_ID_CONTEXT_KEY, userId)
                     .withValue(ACCESS_TOKEN_CONTEXT_KEY, token);

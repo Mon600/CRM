@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Duration;
 
-@Repository("accessTokenCache")
+@Repository("AccessTokenRedisRepository")
 public class AccessTokenRedisRepository extends BaseRedisAdapter<String> {
     public AccessTokenRedisRepository(
             StringRedisTemplate redisTemplate,

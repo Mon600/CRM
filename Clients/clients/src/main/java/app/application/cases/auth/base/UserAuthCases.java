@@ -1,0 +1,72 @@
+package app.application.cases.auth.base;
+
+//import app.application.auth.commands.*;
+import app.application.cases.auth.commands.*;
+import app.application.mapper.base.UserCommandMapper;
+import app.application.cases.token.results.TokenPair;
+import app.domain.model.AccessToken;
+import app.domain.model.RefreshToken;
+import app.domain.model.Role;
+import app.domain.model.base.BaseUserModel;
+import app.domain.port.notification.EmailSender;
+import app.domain.service.base.PasswordService;
+import app.domain.service.base.TokenService;
+import app.domain.service.base.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+
+@RequiredArgsConstructor
+public class UserAuthCases<T extends BaseUserModel> {
+    private final UserService<T> userService;
+    private final TokenService<AccessToken> accessTokenService;
+    private final TokenService<RefreshToken> refreshTokenService;
+    private final PasswordService<T> passwordService;
+    private final EmailSender emailSender;
+    private final UserCommandMapper<T> userCommandMapper;
+
+    @Transactional(rollbackFor = Exception.class)
+    public TokenPair register(RegisterCommand command) {
+        T user = userService.create(userCommandMapper.fromRegister(command), command.password());
+        return issueTokens(user.getId(), user.getRole());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public TokenPair login(LoginCommand command) {
+        T user = userService.getProtected(command.email(), command.password());
+        return issueTokens(user.getId(), user.getRole());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public TokenPair changePassword(ChangePasswordCommand command) {
+        if (command.newPassword().equals(command.oldPassword())) {
+            throw new IllegalArgumentException("New password can't be the same as current one");
+        }
+        T user = userService.changePassword(command.id(), command.oldPassword(), command.newPassword());
+        return issueTokens(user.getId(), user.getRole());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void getResetToken(ResetTokenCommand command) {
+        String token = passwordService.generateResetToken(command.email());
+        emailSender.sendEmail(command.email(), "Password reset", token);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void resetPassword(ResetPasswordCommand command) {
+        T user = passwordService.getUserByToken(command.resetToken());
+        if (passwordService.validate(command.newPassword(), user.getHashedPassword())) {
+            throw new IllegalArgumentException("old password and new one can't be the same");
+        }
+        passwordService.resetPassword(user, command.newPassword());
+    }
+
+
+    private TokenPair issueTokens(UUID userId, Role role) {
+        AccessToken accessToken = accessTokenService.generateToken(userId, role);
+        RefreshToken refreshToken = refreshTokenService.generateToken(userId, role);
+        return new TokenPair(accessToken.getToken(), refreshToken.getToken());
+    }
+}

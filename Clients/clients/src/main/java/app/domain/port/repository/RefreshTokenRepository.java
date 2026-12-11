@@ -11,6 +11,5 @@ public interface RefreshTokenRepository extends BaseRepository<RefreshToken> {
     Optional<RefreshToken> findByHash(String token);
     Optional<Role> findRoleByUuid(UUID userId);
     void deleteByHash(String token);
-    void revokeByHash(String token);
     void deleteAllByUserId(UUID userId);
 }

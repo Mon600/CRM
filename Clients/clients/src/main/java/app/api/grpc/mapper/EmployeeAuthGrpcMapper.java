@@ -2,12 +2,12 @@ package app.api.grpc.mapper;
 
 import app.domain.model.Employee;
 import app.generated.RegisterRequest;
-import app.infrastructure.persistence.mapper.config.GrpcMapperConfig;
+import app.api.grpc.mapper.config.GrpcMapperConfig;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(config = GrpcMapperConfig.class)
-public interface EmployeeAuthGrpcMapper extends AuthGrpcMapper<Employee> {
+public interface EmployeeAuthGrpcMapper extends AuthGrpcMapperOld<Employee> {
     @Mapping(target = "role", constant = "EMPLOYEE")
     @Mapping(source = "phone", target = "phoneNumber")
     Employee fromRegisterDtoToDomain(RegisterRequest requestDto);

@@ -1,12 +1,11 @@
 package app.domain.service.base;
 
 import app.domain.exceptions.NotFoundException;
-import app.domain.exceptions.PasswordMatchesException;
 import app.domain.model.base.BaseUserModel;
+import app.domain.port.redis.base.BaseRedisRepository;
 import app.domain.port.repository.RefreshTokenRepository;
-import app.domain.port.cache.base.BaseCacheRepository;
 import app.domain.port.repository.base.BaseUserRepository;
-import app.domain.service.PasswordService;
+import app.domain.port.security.PasswordHasher;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -15,8 +14,6 @@ import java.security.SecureRandom;
 import java.util.Base64.Encoder;
 import java.util.HexFormat;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-
 import static java.util.Base64.getUrlEncoder;
 
 /**
@@ -24,11 +21,11 @@ import static java.util.Base64.getUrlEncoder;
  * @param <T> - User domain model
  */
 
-public abstract class AbstractPasswordService<T extends BaseUserModel> implements PasswordService {
-    private final PasswordEncoder passwordEncoder;
+public abstract class AbstractPasswordService<T extends BaseUserModel> implements PasswordService<T> {
+    private final PasswordHasher passwordHasher;
     private final BaseUserRepository<T> userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final BaseCacheRepository<String> cacheRepository;
+    private final BaseRedisRepository<String> cacheRepository;
     private final String cacheKeyPrefix;
     private final SecureRandom secureRandom = new SecureRandom();
     private static final Encoder base64Encoder = getUrlEncoder().withoutPadding();
@@ -36,26 +33,26 @@ public abstract class AbstractPasswordService<T extends BaseUserModel> implement
     public AbstractPasswordService(
             BaseUserRepository<T> userRepository,
             RefreshTokenRepository refreshTokenRepository,
-            BaseCacheRepository<String> cacheRepository,
-            PasswordEncoder passwordEncoder,
+            BaseRedisRepository<String> cacheRepository,
+            PasswordHasher passwordHasher,
             String cacheKeyPrefix
     ) {
 
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.cacheRepository = cacheRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordHasher = passwordHasher;
         this.cacheKeyPrefix = cacheKeyPrefix;
     }
 
     @Override
     public String encode(String password) {
-        return passwordEncoder.encode(password);
+        return passwordHasher.hashPassword(password);
     }
 
     @Override
     public Boolean validate(String rawPassword, String hashedPassword) {
-        return passwordEncoder.matches(rawPassword, hashedPassword);
+        return passwordHasher.validatePassword(rawPassword, hashedPassword);
     }
 
     @Override
@@ -69,17 +66,17 @@ public abstract class AbstractPasswordService<T extends BaseUserModel> implement
     }
 
     @Override
-    public void resetPassword(String token, String newPassword) {
+    public T getUserByToken(String token) {
         String key = buildKey(token);
-        String value = cacheRepository.getByKey(key);
-        T user = userRepository.getByEmail(value).orElseThrow(() -> new NotFoundException("Wrong reset token"));
-        if (validate(newPassword, user.getHashedPassword())) {
-            throw new PasswordMatchesException("You cannot set a password that is the same as the old one");
-        }
+        String value = cacheRepository.getByKeyAndDelete(key);
+        return userRepository.getByEmail(value).orElseThrow(() -> new NotFoundException("Wrong reset token"));
+    }
+
+    @Override
+    public void resetPassword(T user, String newPassword) {
         user.setHashedPassword(encode(newPassword));
         userRepository.save(user);
         refreshTokenRepository.deleteAllByUserId(user.getId());
-        cacheRepository.removeCache(key);
     }
 
 
@@ -95,7 +92,6 @@ public abstract class AbstractPasswordService<T extends BaseUserModel> implement
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 algorithm not available", e);
         }
-
     }
 
 }

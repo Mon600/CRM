@@ -1,59 +1,66 @@
 package app.api.grpc.endpoints.client;
 
+import app.api.grpc.mapper.AuthGrpcMapper;
+import app.api.grpc.support.ContextHelper;
+import app.application.cases.auth.base.UserAuthCases;
+import app.application.cases.token.results.TokenPair;
 import app.domain.model.Client;
-import app.domain.service.impl.client.ClientPasswordService;
-import app.domain.service.impl.common.AccessTokenServiceImpl;
-import app.domain.service.impl.client.ClientService;
-import app.domain.service.impl.common.RefreshTokenServiceImpl;
 import app.generated.*;
-import app.api.grpc.endpoints.common.AuthGrpcDelegate;
-import app.api.grpc.mapper.ClientAuthGrpcMapper;
-import app.api.grpc.mapper.TokenGrpcMapper;
 import io.grpc.stub.StreamObserver;
+import lombok.RequiredArgsConstructor;
 import org.springframework.grpc.server.service.GrpcService;
+
+import java.util.UUID;
 
 
 @GrpcService
+@RequiredArgsConstructor
 public class ClientAuthGrpcServiceImpl extends ClientAuthServiceGrpc.ClientAuthServiceImplBase {
-    private final AuthGrpcDelegate<Client> delegate;
-
-    public ClientAuthGrpcServiceImpl(
-            ClientService clientService,
-            ClientPasswordService passwordService,
-            AccessTokenServiceImpl accessTokenService,
-            RefreshTokenServiceImpl refreshTokenService,
-            ClientAuthGrpcMapper authGrpcMapper,
-            TokenGrpcMapper tokenGrpcMapper
-    ) {
-        this.delegate = new AuthGrpcDelegate<>(
-                clientService, passwordService, accessTokenService,
-                refreshTokenService, authGrpcMapper, tokenGrpcMapper
-        );
-    }
+    private final UserAuthCases<Client> authCases;
+    private final AuthGrpcMapper mapper;
 
     @Override
     public void register(RegisterRequest request, StreamObserver<TokenPairResponse> responseObserver) {
-        delegate.register(request, responseObserver);
+        TokenPair tokens = authCases.register(mapper.fromRegisterDtoToDomain(request));
+        responseObserver.onNext(mapper.fromTokenDtoToTokenResponse(tokens));
+        responseObserver.onCompleted();
     }
 
     @Override
     public void login(LoginRequest request, StreamObserver<TokenPairResponse> responseObserver) {
-        delegate.login(request, responseObserver);
+        TokenPair tokens = authCases.login(mapper.fromLoginDtoToDomain(request));
+        responseObserver.onNext(mapper.fromTokenDtoToTokenResponse(tokens));
+        responseObserver.onCompleted();
     }
 
     @Override
     public void changePassword(ChangePasswordRequest request, StreamObserver<TokenPairResponse> responseObserver) {
-        delegate.changePassword(request, responseObserver);
+        UUID uuid = ContextHelper.getUserIdFromContext();
+        TokenPair tokens = authCases.changePassword(mapper.fromChangePasswordDtoToDomain(uuid, request));
+        responseObserver.onNext(
+                mapper.fromTokenDtoToTokenResponse(tokens)
+        );
+        responseObserver.onCompleted();
     }
 
     @Override
     public void getResetPasswordToken(ResetTokenRequest request, StreamObserver<ResetTokenResponse> responseObserver) {
-        delegate.getResetPasswordToken(request, responseObserver);
+        authCases.getResetToken(mapper.fromResetTokenDtoToDomain(request));
+        responseObserver.onNext(
+                ResetTokenResponse.newBuilder()
+                        .setMessage("Письмо отправлено.").build()
+        );
+        responseObserver.onCompleted();
     }
 
     @Override
     public void resetPassword(ResetPasswordRequest message, StreamObserver<ResetPasswordResponse> responseObserver) {
-        delegate.resetPassword(message, responseObserver);
+        authCases.resetPassword(mapper.fromResetPasswordDtoToDomain(message));
+        responseObserver.onNext(
+                ResetPasswordResponse.newBuilder()
+                        .setMessage("Пароль изменен.").build()
+        );
+        responseObserver.onCompleted();
     }
 
 }

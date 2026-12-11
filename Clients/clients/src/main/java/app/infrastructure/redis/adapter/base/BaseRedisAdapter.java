@@ -1,13 +1,13 @@
     package app.infrastructure.redis.adapter.base;
 
-    import app.domain.port.cache.base.BaseCacheRepository;
+    import app.domain.port.redis.base.BaseRedisRepository;
     import org.springframework.data.redis.core.RedisTemplate;
 
 
     import java.time.Duration;
 
 
-    public abstract class BaseRedisAdapter<T> implements BaseCacheRepository<T> {
+    public abstract class BaseRedisAdapter<T> implements BaseRedisRepository<T> {
         private final RedisTemplate<String, T> redisTemplate;
         private final Duration ttl;
 
@@ -18,6 +18,11 @@
 
         public T getByKey(String key) {
             return redisTemplate.opsForValue().get(key);
+        }
+
+        public T getByKeyAndDelete(String key) {
+
+            return redisTemplate.opsForValue().getAndDelete(key);
         }
 
         public void putCache(String key, T value) {

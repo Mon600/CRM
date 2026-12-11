@@ -1,13 +1,13 @@
 package app.infrastructure.persistence.entity;
 
-import app.infrastructure.persistence.entity.base.UserEntityInterface;
 import app.domain.model.Role;
+import app.infrastructure.persistence.entity.base.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -17,9 +17,9 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EmployeeEntity implements UserEntityInterface {
+public class EmployeeEntity implements UserEntity {
     @Version
-    private Long version;
+    private Long version = 0L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -34,7 +34,7 @@ public class EmployeeEntity implements UserEntityInterface {
     @Column(name = "email", unique = true)
     private String email;
 
-    @Column(name = "phone_number", unique = true, length = 12)
+    @Column(name = "phone_number", unique = true, length = 25)
     private String phoneNumber;
 
     @Column(name = "hashed_password")
@@ -46,9 +46,9 @@ public class EmployeeEntity implements UserEntityInterface {
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false, nullable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 }

@@ -1,10 +1,12 @@
 package app.api.grpc.endpoints.employee;
 
 
-import app.domain.service.impl.employee.EmployeeService;
-import app.generated.*;
 import app.api.grpc.mapper.EmployeeGrpcMapper;
 import app.api.grpc.support.ContextHelper;
+import app.application.cases.user.base.UserCases;
+import app.application.cases.user.results.BaseUserResult;
+import app.domain.model.Employee;
+import app.generated.*;
 import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 import lombok.AllArgsConstructor;
@@ -15,15 +17,15 @@ import java.util.UUID;
 @GrpcService
 @AllArgsConstructor
 public class EmployeeGrpcServiceImpl extends EmployeeServiceGrpc.EmployeeServiceImplBase {
-    private final EmployeeService employeeService;
-    private final EmployeeGrpcMapper employeeGrpcMapper;
+    private final UserCases<Employee, BaseUserResult> userCases;
+    private final EmployeeGrpcMapper mapper;
 
     @Override
     public void getMe(Empty request, StreamObserver<DataResponse> responseObserver) {
         UUID uuid = ContextHelper.getUserIdFromContext();
         responseObserver.onNext(
-                employeeGrpcMapper.toProto(
-                        employeeService.get(uuid)
+                mapper.toProto(
+                        userCases.getUserByID(uuid)
                 )
         );
         responseObserver.onCompleted();
@@ -31,20 +33,22 @@ public class EmployeeGrpcServiceImpl extends EmployeeServiceGrpc.EmployeeService
 
     @Override
     public void getById(IdRequest request, StreamObserver<DataResponse> responseObserver) {
-        DataResponse employeeDataResponse = employeeGrpcMapper.toProto(
-                employeeService.get(
-                        UUID.fromString(request.getUuid())
+        responseObserver.onNext(
+                mapper.toProto(
+                        userCases.getUserByID(
+                                UUID.fromString(request.getUuid())
+
+                        )
                 )
         );
-        responseObserver.onNext(employeeDataResponse);
         responseObserver.onCompleted();
     }
 
     @Override
     public void getByEmail(EmailRequest request, StreamObserver<DataResponse> responseObserver) {
         responseObserver.onNext(
-                employeeGrpcMapper.toProto(
-                        employeeService.getByEmail(request.getEmail())
+                mapper.toProto(
+                        userCases.getUserByEmail(request.getEmail())
                 )
         );
         responseObserver.onCompleted();
@@ -54,12 +58,12 @@ public class EmployeeGrpcServiceImpl extends EmployeeServiceGrpc.EmployeeService
     public void edit(DataRequest request, StreamObserver<DataResponse> responseObserver) {
         UUID uuid = ContextHelper.getUserIdFromContext();
         responseObserver.onNext(
-                employeeGrpcMapper.toProto(
-                        employeeService.edit(
-                                uuid,
-                                employeeGrpcMapper.toDomain(request)
+                mapper.toProto(
+                        userCases.editUser(
+                                mapper.toEditCommand(uuid, request)
                         )
                 )
+
         );
         responseObserver.onCompleted();
     }
@@ -68,8 +72,8 @@ public class EmployeeGrpcServiceImpl extends EmployeeServiceGrpc.EmployeeService
     public void delete(Empty request, StreamObserver<DataResponse> responseObserver) {
         UUID uuid = ContextHelper.getUserIdFromContext();
         responseObserver.onNext(
-                employeeGrpcMapper.toProto(
-                        employeeService.delete(uuid)
+                mapper.toProto(
+                        userCases.deleteUser(uuid)
                 )
         );
         responseObserver.onCompleted();

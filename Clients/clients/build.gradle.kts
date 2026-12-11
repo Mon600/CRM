@@ -63,8 +63,10 @@ dependencies {
 
     // MapStruct
     implementation("org.mapstruct:mapstruct:1.6.3")
-
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+
+    //Mail
+    implementation("com.sun.mail:jakarta.mail:2.0.2")
 
     // Tests
     testImplementation("com.google.truth:truth:1.4.5")

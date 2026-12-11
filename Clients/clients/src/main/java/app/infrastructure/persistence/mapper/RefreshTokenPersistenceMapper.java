@@ -12,16 +12,19 @@ import org.mapstruct.Mapping;
 @Mapper(config = PersistenceMapperConfig.class)
 public interface RefreshTokenPersistenceMapper extends BasePersistenceMapper<RefreshToken, RefreshTokenEntity> {
 
-    @Mapping(source = "subject", target = "userId")
-    @Mapping(source = "role", target = "userRole")
+    @Mapping(target = "userId", source = "subject")
+    @Mapping(target = "userRole", source = "role")
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "id", source = "jti")
     @Mapping(target = "hashedToken", source = "token")
+    @Mapping(target = "version", ignore = true)
     RefreshTokenEntity toEntity(RefreshToken domain);
 
     @Override
-    @Mapping(source = "userId", target = "subject")
-    @Mapping(source = "userRole", target = "role")
+    @Mapping(target = "subject", source = "userId")
+    @Mapping(target = "role", source = "userRole")
     @Mapping(target = "token", ignore = true)
+    @Mapping(target = "jti", source = "id")
     RefreshToken toDomain(RefreshTokenEntity entity);
 }

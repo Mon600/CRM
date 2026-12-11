@@ -1,25 +1,26 @@
 package app.api.grpc.mapper;
 
 
-import app.domain.model.Client;
+import app.api.grpc.mapper.config.GrpcMapperConfig;
+import app.application.cases.user.commands.EditCommand;
+import app.application.cases.user.results.BaseUserResult;
+import app.application.cases.user.results.ClientResult;
 import app.generated.ClientDataResponse;
 import app.generated.DataRequest;
 import app.generated.DataResponse;
-import app.infrastructure.persistence.mapper.config.GrpcMapperConfig;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+
+import java.util.UUID;
 
 
 @Mapper(config = GrpcMapperConfig.class)
 public interface ClientGrpcMapper {
-    @Mapping(source = "client", target = "userData")
+    @Mapping(source = "dto.userResult", target = "userData")
     @Mapping(source = "lastConsult", target = "lastConsult")
-    ClientDataResponse toProto(Client client);
+    ClientDataResponse toProto(ClientResult dto);
 
-    @Mapping(source = "phoneNumber", target = "phone")
-    DataResponse toUserDataProto(Client client);
+    DataResponse toUserDataProto(BaseUserResult userData);
 
-    @Mapping(source = "phone", target = "phoneNumber")
-    @Mapping(target = "hashedPassword", ignore = true)
-    Client toDomain(DataRequest clientMessage);
+    EditCommand toEditCommand(UUID uuid, DataRequest dataRequest);
 }

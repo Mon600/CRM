@@ -1,18 +1,15 @@
 package app.api.grpc.interceptor;
 
+import app.api.grpc.interceptor.properties.RbacProperties;
 import app.domain.model.AccessToken;
-import app.domain.service.TokenService;
-import app.security.properties.AuthProperties;
-import app.security.properties.RbacProperties;
+import app.domain.service.base.TokenService;
 import io.grpc.*;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 
 import java.util.Set;
-import java.util.UUID;
 
 @Component
 @GlobalServerInterceptor
@@ -57,8 +54,7 @@ public class RoleInterceptor implements ServerInterceptor {
             return new ServerCall.Listener<ReqT>() {};
         }
         try {
-            Claims claims = tokenService.getClaims(token);
-            String role = tokenService.getRole(claims).toString();
+            String role = tokenService.getRole(token).toString();
             return switch (role) {
                 case "EMPLOYEE", "ADMIN" -> next.startCall(call, headers);
                 default -> {
