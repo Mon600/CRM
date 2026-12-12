@@ -1,9 +1,10 @@
 package app.application.cases.auth.base;
 
 //import app.application.auth.commands.*;
+
 import app.application.cases.auth.commands.*;
-import app.application.mapper.base.UserCommandMapper;
 import app.application.cases.token.results.TokenPair;
+import app.application.mapper.base.UserCommandMapper;
 import app.domain.exceptions.PasswordMatchesException;
 import app.domain.model.AccessToken;
 import app.domain.model.RefreshToken;
@@ -11,6 +12,7 @@ import app.domain.model.Role;
 import app.domain.model.base.BaseUserModel;
 import app.domain.port.notification.EmailSender;
 import app.domain.service.base.PasswordService;
+import app.domain.service.base.RefreshTokenService;
 import app.domain.service.base.TokenService;
 import app.domain.service.base.UserService;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +25,7 @@ import java.util.UUID;
 public class UserAuthCases<T extends BaseUserModel> {
     private final UserService<T> userService;
     private final TokenService<AccessToken> accessTokenService;
-    private final TokenService<RefreshToken> refreshTokenService;
+    private final RefreshTokenService<RefreshToken> refreshTokenService;
     private final PasswordService<T> passwordService;
     private final EmailSender emailSender;
     private final UserCommandMapper<T> userCommandMapper;
@@ -41,11 +43,14 @@ public class UserAuthCases<T extends BaseUserModel> {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public TokenPair changePassword(ChangePasswordCommand command) {
+    public TokenPair changePassword(String accessToken, ChangePasswordCommand command) {
         if (command.newPassword().equals(command.oldPassword())) {
             throw new PasswordMatchesException("New password can't be the same as current one");
         }
-        T user = userService.changePassword(command.id(), command.oldPassword(), command.newPassword());
+        UUID userId = UUID.fromString(accessTokenService.getSubject(accessToken));
+        T user = userService.changePassword(userId, command.oldPassword(), command.newPassword());
+        refreshTokenService.revokeAll(user.getId());
+        accessTokenService.revokeToken(accessToken);
         return issueTokens(user.getId(), user.getRole());
     }
 
@@ -62,6 +67,7 @@ public class UserAuthCases<T extends BaseUserModel> {
             throw new PasswordMatchesException("old password and new one can't be the same");
         }
         passwordService.resetPassword(user, command.newPassword());
+        refreshTokenService.revokeAll(user.getId());
     }
 
 

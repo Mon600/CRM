@@ -18,8 +18,6 @@ public interface TokenService <T extends BaseTokenModel> {
 
     Role getRole(String token);
 
-    String getJti(String token);
-
     T validateAndGetToken(String token);
 
     boolean validateToken(String token);

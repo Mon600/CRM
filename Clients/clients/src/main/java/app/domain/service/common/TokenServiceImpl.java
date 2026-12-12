@@ -9,8 +9,8 @@ import lombok.RequiredArgsConstructor;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-public class TokenServiceImpl <T extends BaseTokenModel> implements TokenService<T> {
-    private final TokenProvider<T> tokenProvider;
+public class TokenServiceImpl <T extends BaseTokenModel, P extends TokenProvider<T>> implements TokenService<T> {
+    protected final P tokenProvider;
 
     @Override
     public T generateToken(UUID subject, Role role) {
@@ -27,9 +27,6 @@ public class TokenServiceImpl <T extends BaseTokenModel> implements TokenService
         return tokenProvider.getSubject(token);
     }
 
-    public String getJti(String token) {
-        return tokenProvider.getJti(token);
-    }
 
     public T validateAndGetToken(String token) {
         return tokenProvider.validateAndGetToken(token);

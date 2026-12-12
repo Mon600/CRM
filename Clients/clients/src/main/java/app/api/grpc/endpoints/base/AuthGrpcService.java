@@ -9,8 +9,6 @@ import app.generated.*;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 
-import java.util.UUID;
-
 
 /**
  * Common logic for Users auth grpc services
@@ -34,8 +32,8 @@ public class AuthGrpcService<D extends BaseUserModel> {
     }
 
     public void changePassword(ChangePasswordRequest request, StreamObserver<TokenPairResponse> responseObserver) {
-        UUID uuid = ContextHelper.getUserIdFromContext();
-        TokenPair tokens = authCases.changePassword(mapper.fromChangePasswordDtoToDomain(uuid, request));
+        String accessToken = ContextHelper.getAccessTokenFromContext();
+        TokenPair tokens = authCases.changePassword(accessToken, mapper.fromChangePasswordDtoToDomain(request));
         responseObserver.onNext(
                 mapper.fromTokenDtoToTokenResponse(tokens)
         );
@@ -46,7 +44,7 @@ public class AuthGrpcService<D extends BaseUserModel> {
         authCases.getResetToken(mapper.fromResetTokenDtoToDomain(request));
         responseObserver.onNext(
                 ResetTokenResponse.newBuilder()
-                        .setMessage("Письмо отправлено.").build()
+                        .setMessage("Letter was sent to your email").build()
         );
         responseObserver.onCompleted();
     }
@@ -55,7 +53,7 @@ public class AuthGrpcService<D extends BaseUserModel> {
         authCases.resetPassword(mapper.fromResetPasswordDtoToDomain(message));
         responseObserver.onNext(
                 ResetPasswordResponse.newBuilder()
-                        .setMessage("Пароль изменен.").build()
+                        .setMessage("Password was changed.").build()
         );
         responseObserver.onCompleted();
     }

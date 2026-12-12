@@ -7,15 +7,16 @@ import app.domain.model.Client;
 import app.domain.model.RefreshToken;
 import app.domain.port.notification.EmailSender;
 import app.domain.service.base.PasswordService;
+import app.domain.service.base.RefreshTokenService;
 import app.domain.service.base.TokenService;
 import app.domain.service.base.UserService;
 import org.springframework.stereotype.Service;
 
-@Service("ClientAuthCases")
+@Service
 public class ClientAuthCases extends UserAuthCases<Client> {
     public ClientAuthCases(UserService<Client> service,
                            TokenService<AccessToken> accessTokenService,
-                           TokenService<RefreshToken> refreshTokenService,
+                           RefreshTokenService<RefreshToken> refreshTokenService,
                            PasswordService<Client> passwordService,
                            EmailSender emailSender,
                            ClientCommandMapper commandMapper) {

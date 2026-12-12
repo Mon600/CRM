@@ -3,6 +3,7 @@ package app.infrastructure.security.adapter;
 import app.domain.exceptions.InvalidDataException;
 import app.domain.model.RefreshToken;
 import app.domain.model.Role;
+import app.domain.port.security.RefreshTokenProvider;
 import app.infrastructure.persistence.adapter.RefreshTokenRepositoryAdapter;
 import app.infrastructure.security.adapter.base.BaseJwtProviderAdapter;
 import io.jsonwebtoken.Claims;
@@ -16,7 +17,9 @@ import java.util.Date;
 import java.util.UUID;
 
 @Service
-public class RefreshJwtProviderAdapter extends BaseJwtProviderAdapter<RefreshToken> {
+public class RefreshJwtProviderAdapter
+        extends BaseJwtProviderAdapter<RefreshToken>
+        implements RefreshTokenProvider<RefreshToken> {
     private final RefreshTokenRepositoryAdapter repository;
 
     public RefreshJwtProviderAdapter(
@@ -53,6 +56,7 @@ public class RefreshJwtProviderAdapter extends BaseJwtProviderAdapter<RefreshTok
         repository.deleteByHash(hashToken(token));
     }
 
+    @Override
     public void revokeAllTokens(UUID subject) {
         repository.deleteAllByUserId(subject);
     }

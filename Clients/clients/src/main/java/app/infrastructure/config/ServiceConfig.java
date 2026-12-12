@@ -8,9 +8,11 @@ import app.domain.port.redis.base.BaseRedisRepository;
 import app.domain.port.repository.RefreshTokenRepository;
 import app.domain.port.repository.base.BaseUserRepository;
 import app.domain.port.security.PasswordHasher;
+import app.domain.port.security.RefreshTokenProvider;
 import app.domain.port.security.TokenProvider;
 import app.domain.service.auth.AuthService;
 import app.domain.service.base.*;
+import app.domain.service.common.RefreshTokenServiceImpl;
 import app.domain.service.common.TokenServiceImpl;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -24,8 +26,8 @@ public class ServiceConfig {
     }
 
     @Bean
-    public TokenService<RefreshToken> refreshTokenService(TokenProvider<RefreshToken> provider) {
-        return new TokenServiceImpl<>(provider);
+    public RefreshTokenService<RefreshToken> refreshTokenService(RefreshTokenProvider<RefreshToken> provider) {
+        return new RefreshTokenServiceImpl<>(provider);
     }
 
     @Bean
@@ -55,9 +57,8 @@ public class ServiceConfig {
     @Bean
     public BaseUserService<Client> clientService(
             PasswordService<Client> passwordService,
-            BaseUserRepository<Client> repository,
-            RefreshTokenRepository tokenRepository) {
-        return new BaseUserService<>(passwordService, repository, tokenRepository);
+            BaseUserRepository<Client> repository) {
+        return new BaseUserService<>(passwordService, repository);
     }
 
     @Bean
@@ -74,8 +75,7 @@ public class ServiceConfig {
     @Bean
     public UserService<Employee> employeeService(
             PasswordService<Employee> passwordService,
-            BaseUserRepository<Employee> repository,
-            RefreshTokenRepository tokenRepository) {
-        return new BaseUserService<>(passwordService, repository, tokenRepository);
+            BaseUserRepository<Employee> repository) {
+        return new BaseUserService<>(passwordService, repository);
     }
 }

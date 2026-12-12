@@ -3,7 +3,6 @@ package app.domain.service.base;
 import app.domain.exceptions.InvalidDataException;
 import app.domain.exceptions.NotFoundException;
 import app.domain.model.base.BaseUserModel;
-import app.domain.port.repository.RefreshTokenRepository;
 import app.domain.port.repository.base.BaseUserRepository;
 
 import java.util.Optional;
@@ -16,18 +15,15 @@ import java.util.UUID;
 
 public class BaseUserService <T extends BaseUserModel> implements UserService<T> {
     protected final PasswordService<T> passwordService;
-    protected final RefreshTokenRepository refreshTokenRepository;
     protected final BaseUserRepository<T> repository;
     private final String dummyHash;
 
     public BaseUserService(
             PasswordService<T> passwordService,
-            BaseUserRepository<T> repository,
-            RefreshTokenRepository refreshTokenRepository
+            BaseUserRepository<T> repository
     ) {
         this.passwordService = passwordService;
         this.repository = repository;
-        this.refreshTokenRepository = refreshTokenRepository;
         this.dummyHash = passwordService.encode("dummy" + UUID.randomUUID());
     }
 
@@ -82,7 +78,6 @@ public class BaseUserService <T extends BaseUserModel> implements UserService<T>
                 .orElseThrow(() -> new NotFoundException("Not found."));
         if (passwordService.validate(rawOldPassword, existsUser.getHashedPassword())) {
             existsUser.setHashedPassword(passwordService.encode(rawNewPassword));
-            refreshTokenRepository.deleteAllByUserId(existsUser.getId());
             return repository.saveAndFlush(existsUser);
         } else {
             throw new InvalidDataException("Wrong password.");

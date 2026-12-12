@@ -8,7 +8,7 @@ import app.domain.model.Client;
 import app.domain.service.base.UserService;
 import org.springframework.stereotype.Service;
 
-@Service("ClientCases")
+@Service
 public class ClientCases extends UserCases<Client, ClientResult> {
     public ClientCases(
             UserService<Client> service,
