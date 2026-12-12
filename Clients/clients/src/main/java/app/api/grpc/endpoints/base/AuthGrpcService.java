@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Common logic for Users auth grpc services
- * @param <D>
+ * @param <D> - Domain model type
  */
 @RequiredArgsConstructor
 public class AuthGrpcService<D extends BaseUserModel> {
