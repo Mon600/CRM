@@ -17,6 +17,7 @@ public interface ClientCommandMapper extends UserCommandMapper<Client> {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "lastConsult", ignore = true)
     @Mapping(source = "phone", target = "phoneNumber")
+    @Mapping(target = "version", ignore = true)
     Client fromRegister(RegisterCommand command);
 
     @Mapping(target = "role", ignore = true)
@@ -26,6 +27,7 @@ public interface ClientCommandMapper extends UserCommandMapper<Client> {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "lastConsult", ignore = true)
     @Mapping(source = "phone", target = "phoneNumber")
+    @Mapping(target = "version", ignore = true)
     Client fromEdit(EditCommand command);
 
 

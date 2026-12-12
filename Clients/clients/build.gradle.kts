@@ -51,6 +51,7 @@ dependencies {
 
     // Spring-boot
     // implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.security:spring-security-crypto")
@@ -64,9 +65,7 @@ dependencies {
     // MapStruct
     implementation("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
-
-    //Mail
-    implementation("com.sun.mail:jakarta.mail:2.0.2")
+    
 
     // Tests
     testImplementation("com.google.truth:truth:1.4.5")

@@ -6,11 +6,13 @@ import build.buf.protovalidate.ValidatorFactory;
 import build.buf.protovalidate.exceptions.ValidationException;
 import com.google.protobuf.Message;
 import io.grpc.*;
+import org.springframework.core.annotation.Order;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.stereotype.Component;
 
 @Component
 @GlobalServerInterceptor
+@Order(0)
 public class ValidateInterceptor implements ServerInterceptor {
     private final Validator validator = ValidatorFactory.newBuilder().build();
 
@@ -28,24 +30,30 @@ public class ValidateInterceptor implements ServerInterceptor {
                     try {
                         ValidationResult result = validator.validate(protoMessage);
                         if (!result.isSuccess()) {
-                            throw Status.INVALID_ARGUMENT
-                                    .withDescription("Проверьте корректность введенных данных.")
-                                    .asRuntimeException();
+                            abortCall(call, Status.INVALID_ARGUMENT, "Incorrect data. Check data and try again");
+                            return;
                         }
-                    } catch (ValidationException e) {
-                        throw Status.INVALID_ARGUMENT
-                                .withDescription("Проверьте корректность введенных данных.")
-                                .asRuntimeException();
-                    } catch (StatusRuntimeException e) {
-                        throw e;
+                    } catch (ValidationException | StatusRuntimeException e) {
+                        String errorMessage = "Проверьте корректность данных";
+                        if (e instanceof ValidationException) {
+                            errorMessage = e.getMessage();
+                        }
+                        abortCall(call, Status.INVALID_ARGUMENT, errorMessage);
+                        return;
                     }
                     catch (Exception e) {
-                        throw Status.INTERNAL
-                                .withDescription("Внутренняя ошибка сервера. Попробуйте позже")
-                                .asRuntimeException();
+                        abortCall(call, Status.INTERNAL, "Internal error");
+                        return;
                     }
                 }
                 super.onMessage(message);
+            }
+
+            private void abortCall(ServerCall<ReqT, RespT> call, Status status, String message) {
+                call.close(
+                        status.withDescription(message),
+                        new Metadata()
+                );
             }
         };
     }

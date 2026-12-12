@@ -1,59 +1,65 @@
 package app.api.grpc.advice;
 
+import app.domain.exceptions.InvalidDataException;
 import app.domain.exceptions.NotFoundException;
 import app.domain.exceptions.PasswordMatchesException;
 import io.grpc.Status;
 import jakarta.validation.ValidationException;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.grpc.server.advice.GrpcAdvice;
 import org.springframework.grpc.server.advice.GrpcExceptionHandler;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
-@GrpcAdvice
 @Slf4j
+@GrpcAdvice
 public class GlobalExceptionHandler {
-    Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @GrpcExceptionHandler(InvalidDataException.class)
+    public Status handleIncorrectPassword(InvalidDataException ex) {
+        log.error(ex.getMessage(), ex);
+        String message = "Wrong email or password. Check data to correct and try again";
+        return Status.UNAUTHENTICATED.withDescription(message);
+    }
 
     @GrpcExceptionHandler(DataIntegrityViolationException.class)
     public Status handleConflictData(DataIntegrityViolationException ex) {
-        logger.error(ex.getMessage(), ex);
-        String message = "Ошибка добавления пользователя: ";
-        return Status.ALREADY_EXISTS.withDescription(message + ex.getMessage());
+        log.error(ex.getMessage(), ex);
+        String message = "Error adding data";
+        return Status.ALREADY_EXISTS.withDescription(message);
     }
 
     @GrpcExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public Status handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
-        logger.error(ex.getMessage(), ex);
-        String message = "Данные были изменены другим пользователем. Обновите страницу.";
+        log.error(ex.getMessage(), ex);
+        String message = "Data was changed on server. Refresh the page and try again";
         return Status.ABORTED.withDescription(message);
     }
 
     @GrpcExceptionHandler({ValidationException.class, IllegalArgumentException.class})
     public Status handleValidation(Exception ex) {
-        logger.error(ex.getMessage(), ex);
-        String message = "Проверьте корректность введенных данных.";
+        log.error(ex.getMessage(), ex);
+        String message = "Incorrect data";
         return Status.INVALID_ARGUMENT.withDescription(message);
     }
 
     @GrpcExceptionHandler(PasswordMatchesException.class)
     public Status handlePasswordMatches(PasswordMatchesException ex) {
-        logger.error(ex.getMessage(), ex);
-        String message = "Новый пароль совпадает со старым.";
+        log.error(ex.getMessage(), ex);
+        String message = "Current password match with new password";
         return Status.INVALID_ARGUMENT.withDescription(message);
     }
 
     @GrpcExceptionHandler(NotFoundException.class)
     public Status handleClientNotFound(NotFoundException ex) {
-        logger.error(ex.getMessage(), ex);
+        log.error(ex.getMessage(), ex);
         return Status.NOT_FOUND.withDescription(ex.getMessage());
     }
 
     @GrpcExceptionHandler(Exception.class)
     public Status handleException(Exception ex) {
-        logger.error(ex.getMessage(), ex);
-        return Status.INTERNAL.withDescription(ex.getMessage());
+        log.error(ex.getMessage(), ex);
+        String message = "Internal error";
+        return Status.INTERNAL.withDescription(message);
     }
 }

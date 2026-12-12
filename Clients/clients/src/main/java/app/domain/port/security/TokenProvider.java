@@ -14,7 +14,7 @@ public interface TokenProvider<T extends BaseTokenModel> {
 
     String getJti(String token);
 
-    Boolean validateToken(UUID jti, Role role);
+    Boolean validateToken(String token);
 
     T validateAndGetToken(String token);
 

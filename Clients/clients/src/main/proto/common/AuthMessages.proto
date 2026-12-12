@@ -35,7 +35,7 @@ message LoginRequest {
 }
 
 message RegisterRequest {
-  string name = 2 [(buf.validate.field).string.min_len = 2, (buf.validate.field).string.max_len = 255];
+  string name = 2 [(buf.validate.field).string.min_len = 2, (buf.validate.field).string.max_len = 128];
   string surname = 3 [(buf.validate.field).string.min_len = 2, (buf.validate.field).string.max_len = 255];
   string email = 1 [(buf.validate.field).string.email = true];
   string phone = 4 [(buf.validate.field).string.pattern = "^(\\+7|8|7)\\d{1,14}$"];
@@ -93,4 +93,3 @@ message ResetPasswordResponse {
 message LogoutResponse {
   bool logoutStatus = 1;
 }
-

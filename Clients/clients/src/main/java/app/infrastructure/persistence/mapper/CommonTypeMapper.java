@@ -2,7 +2,6 @@ package app.infrastructure.persistence.mapper;
 
 import app.domain.model.Role;
 import com.google.protobuf.Timestamp;
-import com.google.type.DateTime;
 import org.mapstruct.Mapper;
 
 import java.time.Instant;
@@ -14,25 +13,6 @@ import java.util.UUID;
 public interface CommonTypeMapper {
     default String uuidToString(UUID uuid) {
         return uuid != null ? uuid.toString() : "";
-    }
-
-    default UUID stringToUuid(String uuid) {
-        return uuid != null ? UUID.fromString(uuid) : null;
-    }
-
-    default DateTime locatDateTimeToDateTime(LocalDateTime localDateTime) {
-        if (localDateTime == null) {
-            return null;
-        }
-        return DateTime.newBuilder()
-                .setYear(localDateTime.toLocalDate().getYear())
-                .setMonth(localDateTime.getMonthValue())
-                .setDay(localDateTime.getDayOfMonth())
-                .setHours(localDateTime.getHour())
-                .setMinutes(localDateTime.getMinute())
-                .setSeconds(localDateTime.getSecond())
-                .setNanos(localDateTime.getNano())
-                .build();
     }
 
     default Role stringToRole(String role) {
@@ -49,11 +29,6 @@ public interface CommonTypeMapper {
                 .setSeconds(instant.getEpochSecond())
                 .setNanos(instant.getNano())
                 .build();
-    }
-
-    default Instant timestampToInstant(Timestamp timestamp) {
-        if (timestamp == null) return null;
-        return Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos());
     }
 
 

@@ -36,9 +36,7 @@ public class TokenServiceImpl <T extends BaseTokenModel> implements TokenService
     }
 
     public boolean validateToken(String token) {
-        UUID jti = UUID.fromString(tokenProvider.getJti(token));
-        Role role = tokenProvider.getRole(token);
-        return tokenProvider.validateToken(jti, role);
+        return tokenProvider.validateToken(token);
     }
 
     public void revokeToken(String token) {

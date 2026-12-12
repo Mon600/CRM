@@ -16,6 +16,7 @@ public interface EmployeeCommandMapper extends UserCommandMapper<Employee> {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "phoneNumber", source = "phone")
+    @Mapping(target = "version", ignore = true)
     Employee fromRegister(RegisterCommand command);
 
     @Mapping(target = "role", ignore = true)
@@ -24,5 +25,6 @@ public interface EmployeeCommandMapper extends UserCommandMapper<Employee> {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "phoneNumber", source = "phone")
+    @Mapping(target = "version", ignore = true)
     Employee fromEdit(EditCommand command);
 }

@@ -9,11 +9,10 @@ message TokenPairResponse {
   string refresh_token = 2;
 }
 
-message isValidTokenResponse {
+message IsValidTokenResponse {
   bool is_valid = 1;
 }
 
 message TokenRequest {
   string token = 1;
 }
-

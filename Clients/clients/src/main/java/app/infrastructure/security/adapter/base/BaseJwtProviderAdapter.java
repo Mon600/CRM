@@ -50,7 +50,7 @@ public abstract class BaseJwtProviderAdapter<T extends BaseTokenModel> implement
     }
 
     @Override
-    public abstract Boolean validateToken(UUID jti, Role role);
+    public abstract Boolean validateToken(String token);
 
     @Override
     public abstract T validateAndGetToken(String token);

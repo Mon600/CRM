@@ -1,9 +1,11 @@
 package app.api.grpc.mapper;
 
 
-import app.generated.TokenPairResponse;
-import app.generated.isValidTokenResponse;
 import app.api.grpc.mapper.config.GrpcMapperConfig;
+import app.application.cases.token.results.TokenPair;
+import app.generated.IsValidTokenResponse;
+import app.generated.LogoutResponse;
+import app.generated.TokenPairResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -11,13 +13,22 @@ import org.mapstruct.Mapping;
 @Mapper(config = GrpcMapperConfig.class)
 public interface TokenGrpcMapper {
 
-    @Mapping(source = "access", target = "accessToken")
-    @Mapping(source = "refresh", target = "refreshToken")
-    TokenPairResponse ToTokenPairResponse(String access, String refresh);
+    TokenPairResponse ToProto(TokenPair application);
 
-    default isValidTokenResponse toValidTokenResponse(boolean isValid) {
-        return isValidTokenResponse.newBuilder()
-                .setIsValid(isValid).build();
+    @Mapping(target = "accessToken", source = "access")
+    @Mapping(target = "refreshToken", source = "refresh")
+    TokenPair toApplication(String access, String refresh);
+
+    default IsValidTokenResponse toValidTokenResponse(boolean isValid) {
+        return IsValidTokenResponse.newBuilder()
+                .setIsValid(isValid)
+                .build();
+    }
+
+    default LogoutResponse toLogoutResponse(boolean logoutStatus) {
+        return LogoutResponse.newBuilder()
+                .setLogoutStatus(logoutStatus)
+                .build();
     }
 
 }

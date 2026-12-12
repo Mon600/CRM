@@ -19,6 +19,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class EmployeeEntity implements UserEntity {
     @Version
+    @Builder.Default
     private Long version = 0L;
 
     @Id

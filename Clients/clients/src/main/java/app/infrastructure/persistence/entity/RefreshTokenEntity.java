@@ -17,10 +17,12 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "refresh_tokens", indexes = {
-        @Index(name = "idx_user_id", columnList = "user_uuid")
+        @Index(name = "idx_user_id", columnList = "user_uuid"),
+        @Index(name = "idx_hash_and_revoked", columnList = "token_hash, revoked")
 })
 public class RefreshTokenEntity implements BaseEntity {
     @Version
+    @Builder.Default
     private Long version = 0L;
 
     @Id

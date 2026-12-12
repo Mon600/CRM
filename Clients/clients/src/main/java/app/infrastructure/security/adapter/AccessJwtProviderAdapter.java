@@ -53,11 +53,8 @@ public class AccessJwtProviderAdapter extends BaseJwtProviderAdapter<AccessToken
     }
 
     @Override
-    public Boolean validateToken(UUID jti, Role role) {
-        if (redisAdapter.getByKey(buildKey(jti.toString())) != null) {
-            return false;
-        }
-        return !role.toString().isBlank();
+    public Boolean validateToken(String token) {
+        return (validateAndGetToken(token) != null);
     }
 
     @Override
@@ -66,11 +63,10 @@ public class AccessJwtProviderAdapter extends BaseJwtProviderAdapter<AccessToken
         Date exparationDate = claims.getExpiration();
         Role role = Role.valueOf(claims.get("role", String.class));
         UUID jti = UUID.fromString(claims.get("jti", String.class));
-        validateToken(jti, role);
-        UUID subject = UUID.fromString(claims.get("subject", String.class));
-        if (!validateToken(jti, role)) {
+        if (redisAdapter.getByKey(buildKey(jti.toString())) != null) {
             return null;
         }
+        UUID subject = UUID.fromString(claims.getSubject());
         return new AccessToken(jti, token, role, subject, exparationDate.toInstant());
     }
 

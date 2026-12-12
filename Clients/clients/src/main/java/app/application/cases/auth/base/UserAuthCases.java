@@ -4,6 +4,7 @@ package app.application.cases.auth.base;
 import app.application.cases.auth.commands.*;
 import app.application.mapper.base.UserCommandMapper;
 import app.application.cases.token.results.TokenPair;
+import app.domain.exceptions.PasswordMatchesException;
 import app.domain.model.AccessToken;
 import app.domain.model.RefreshToken;
 import app.domain.model.Role;
@@ -42,7 +43,7 @@ public class UserAuthCases<T extends BaseUserModel> {
     @Transactional(rollbackFor = Exception.class)
     public TokenPair changePassword(ChangePasswordCommand command) {
         if (command.newPassword().equals(command.oldPassword())) {
-            throw new IllegalArgumentException("New password can't be the same as current one");
+            throw new PasswordMatchesException("New password can't be the same as current one");
         }
         T user = userService.changePassword(command.id(), command.oldPassword(), command.newPassword());
         return issueTokens(user.getId(), user.getRole());
@@ -58,7 +59,7 @@ public class UserAuthCases<T extends BaseUserModel> {
     public void resetPassword(ResetPasswordCommand command) {
         T user = passwordService.getUserByToken(command.resetToken());
         if (passwordService.validate(command.newPassword(), user.getHashedPassword())) {
-            throw new IllegalArgumentException("old password and new one can't be the same");
+            throw new PasswordMatchesException("old password and new one can't be the same");
         }
         passwordService.resetPassword(user, command.newPassword());
     }

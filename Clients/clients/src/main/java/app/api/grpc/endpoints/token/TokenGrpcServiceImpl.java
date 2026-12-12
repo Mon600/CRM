@@ -2,8 +2,7 @@ package app.api.grpc.endpoints.token;
 
 import app.api.grpc.mapper.TokenGrpcMapper;
 import app.api.grpc.support.ContextHelper;
-import app.domain.model.AccessToken;
-import app.domain.service.auth.AuthService;
+import app.application.cases.token.TokenCases;
 import app.generated.*;
 import io.grpc.stub.StreamObserver;
 import lombok.AllArgsConstructor;
@@ -12,15 +11,17 @@ import org.springframework.grpc.server.service.GrpcService;
 @GrpcService
 @AllArgsConstructor
 public class TokenGrpcServiceImpl extends TokenServiceGrpc.TokenServiceImplBase {
-    private final AuthService authService;
-    private final TokenGrpcMapper tokenGrpcMapper;
+    private final TokenCases tokenCases;
+    private final TokenGrpcMapper mapper;
 
     @Override
-    public void validateToken(TokenRequest message, StreamObserver<isValidTokenResponse> responseObserver) {
+    public void validateToken(TokenRequest message, StreamObserver<IsValidTokenResponse> responseObserver) {
         String accessToken = ContextHelper.getAccessTokenFromContext();
         responseObserver.onNext(
-                tokenGrpcMapper.toValidTokenResponse(
-                        authService.validateTokenPair(accessToken, message.getToken()
+                mapper.toValidTokenResponse(
+                        tokenCases.validateTokens(
+                                mapper.toApplication(accessToken, message.getToken()
+                                )
                         )
                 )
         );
@@ -29,12 +30,10 @@ public class TokenGrpcServiceImpl extends TokenServiceGrpc.TokenServiceImplBase 
 
     @Override
     public void refreshToken(TokenRequest message, StreamObserver<TokenPairResponse> responseObserver) {
-        String refreshToken = message.getToken();
-        AccessToken accessToken = authService.generateAccessByRefreshToken(refreshToken);
         responseObserver.onNext(
-                tokenGrpcMapper.ToTokenPairResponse(
-                        accessToken.getToken(),
-                        refreshToken
+                mapper.ToProto(
+                        tokenCases.refreshTokens(message.getToken()
+                        )
                 )
         );
         responseObserver.onCompleted();
@@ -43,8 +42,8 @@ public class TokenGrpcServiceImpl extends TokenServiceGrpc.TokenServiceImplBase 
     @Override
     public void logout(TokenRequest message, StreamObserver<LogoutResponse> responseObserver) {
         String accessToken = ContextHelper.getAccessTokenFromContext();
-        authService.deleteTokens(accessToken, message.getToken());
-        responseObserver.onNext(LogoutResponse.newBuilder().setLogoutStatus(true).build());
+        tokenCases.logout(mapper.toApplication(accessToken, message.getToken()));
+        responseObserver.onNext(mapper.toLogoutResponse(true));
         responseObserver.onCompleted();
     }
 }

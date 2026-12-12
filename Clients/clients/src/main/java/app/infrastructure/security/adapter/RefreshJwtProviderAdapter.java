@@ -1,5 +1,6 @@
 package app.infrastructure.security.adapter;
 
+import app.domain.exceptions.InvalidDataException;
 import app.domain.model.RefreshToken;
 import app.domain.model.Role;
 import app.infrastructure.persistence.adapter.RefreshTokenRepositoryAdapter;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @Service
@@ -21,7 +21,7 @@ public class RefreshJwtProviderAdapter extends BaseJwtProviderAdapter<RefreshTok
 
     public RefreshJwtProviderAdapter(
             @Value("${JWT_REFRESH_SECRET_KEY}")String secret,
-            @Value("${JWT_ACCESS_EXPIRED_AT_MINUTES}")int expiration,
+            @Value("${JWT_REFRESH_EXPIRED_AT_DAYS}")int expiration,
             RefreshTokenRepositoryAdapter repository
     ) {
         super(secret, expiration);
@@ -58,13 +58,10 @@ public class RefreshJwtProviderAdapter extends BaseJwtProviderAdapter<RefreshTok
     }
 
     @Override
-    public Boolean validateToken(UUID jti, Role role) {
-        RefreshToken existsToken = repository.getById(jti).orElseThrow(() -> new NoSuchElementException("Token not found"));
-        if (existsToken.getRevoked()) {
-            return false;
-        }
-        return existsToken.getRole().toString().equals(role.toString());
+    public Boolean validateToken(String token) {
+        return (validateAndGetToken(token) != null);
     }
+
 
     @Override
     public RefreshToken validateAndGetToken(String token) {
@@ -73,9 +70,8 @@ public class RefreshJwtProviderAdapter extends BaseJwtProviderAdapter<RefreshTok
         UUID jti = UUID.fromString(claims.get("jti").toString());
         Role role = Role.valueOf(claims.get("role").toString());
         UUID subject = UUID.fromString(claims.get("subject").toString());
-        if (!validateToken(jti, role)) {
-            return null;
-        }
+        RefreshToken existsToken = repository.getById(jti).orElseThrow(
+                () -> new InvalidDataException("Invalid token"));
         return new RefreshToken(jti, token, role, subject, expiresAt, false);
     }
 }
