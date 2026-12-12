@@ -9,13 +9,13 @@ option java_outer_classname = "EmployeeProto";
 
 
 service EmployeeService {
-  rpc GetById (IdMessage) returns (DataResponse);
+  rpc GetById (IdRequest) returns (DataResponse);
 
-  rpc GetByEmail (EmailMessage) returns (DataResponse);
+  rpc GetByEmail (EmailRequest) returns (DataResponse);
 
   rpc GetMe (google.protobuf.Empty) returns (DataResponse);
 
-  rpc Edit (DataMessage) returns (DataResponse);
+  rpc Edit (DataRequest) returns (DataResponse);
 
   rpc Delete (google.protobuf.Empty) returns (DataResponse);
 }

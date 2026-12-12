@@ -1,39 +1,25 @@
 package app.domain.model;
 
-import app.domain.annotation.Default;
 import app.domain.model.base.BaseTokenModel;
-
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
 @Setter
-public class RefreshToken extends BaseTokenModel<UUID> {
-    private Role role;
+public class RefreshToken extends BaseTokenModel {
     private Boolean revoked;
 
     public RefreshToken(
-            UUID subject,
-            LocalDateTime expiredAt,
+            UUID jti,
             String token,
             Role role,
-            Boolean revoked) {
-        super(token, subject, expiredAt);
-        this.role = role;
-        this.revoked = revoked;
-    }
-
-    @Default
-    public RefreshToken(
             UUID subject,
-            LocalDateTime expiredAt,
-            Role role,
+            Instant expiresAt,
             Boolean revoked) {
-        super(subject, expiredAt);
-        this.role = role;
+        super(jti, token, role, subject, expiresAt);
         this.revoked = revoked;
     }
 }

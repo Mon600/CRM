@@ -1,27 +1,31 @@
 package app.domain.model.base;
 
+import app.domain.model.Role;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Setter
-public abstract class BaseTokenModel<ID extends Serializable> {
+public abstract class BaseTokenModel extends BaseModel {
+    private UUID jti;
     private String token;
-    private ID subject;
-    private LocalDateTime expiresAt;
+    private Role role;
+    private UUID subject;
+    private Instant expiresAt;
 
-    public BaseTokenModel(String rawToken, ID subject, LocalDateTime expiresAt) {
-        this.token = rawToken;
+    public BaseTokenModel(UUID jti, String token, Role role, UUID subject, Instant expiresAt) {
+        this.jti = jti;
+        this.token = token;
+        this.role = role;
         this.subject = subject;
         this.expiresAt = expiresAt;
     }
 
-    public BaseTokenModel(ID subject, LocalDateTime expiresAt) {
+    public BaseTokenModel(UUID subject, Instant expiresAt) {
         this.subject = subject;
         this.expiresAt = expiresAt;
     }
-
 }

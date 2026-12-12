@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -12,20 +12,21 @@ import java.util.UUID;
 @SuperBuilder
 public abstract class BaseModel {
     private UUID id;
-    private final LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Long version;
+    private final Instant createdAt;
+    private Instant updatedAt;
 
     public BaseModel() {
+        this.version = null;
         this.id = null;
         this.createdAt = null;
         this.updatedAt = null;
     }
 
-    public BaseModel(UUID id, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public BaseModel(UUID id, Long version, Instant createdAt, Instant updatedAt) {
         this.id = id;
+        this.version = version;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
-
-
 }

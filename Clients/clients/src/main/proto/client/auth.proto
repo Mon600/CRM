@@ -15,9 +15,9 @@ service ClientAuthService {
 
   rpc ChangePassword (ChangePasswordRequest) returns (TokenPairResponse);
 
-  rpc GetResetPasswordToken (ResetTokenRequest) returns (ResetTokenMessage);
+  rpc GetResetPasswordToken (ResetTokenRequest) returns (ResetTokenResponse);
 
-  rpc ResetPassword (ResetPasswordMessage) returns (ResetPasswordResponse);
+  rpc ResetPassword (ResetPasswordRequest) returns (ResetPasswordResponse);
 
 //  rpc GoogleOauth (GoogleOAuthRequest) returns (TokenResponse);
 }

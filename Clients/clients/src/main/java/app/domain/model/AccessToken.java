@@ -3,19 +3,20 @@ package app.domain.model;
 import app.domain.model.base.BaseTokenModel;
 import lombok.Getter;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
-public class AccessToken extends BaseTokenModel<UUID> {
-    private final Role role;
+public class AccessToken extends BaseTokenModel {
+
 
     public AccessToken(
+            UUID jti,
+            String token,
+            Role role,
             UUID subject,
-            LocalDateTime expiresAt,
-            String rawToken,
-            Role role) {
-        super(rawToken, subject, expiresAt);
-        this.role = role;
+            Instant expiresAt) {
+        super(jti, token, role, subject, expiresAt);
     }
 }
